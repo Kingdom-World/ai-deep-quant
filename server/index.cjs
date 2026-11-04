@@ -551,6 +551,10 @@ app.get('/api/crossbacktest', (req, res) => {
       // 区间裁剪（样本外验证用）：仅截断交易日轴，因子窗口仍可读前置历史
       startDate: req.query.startDate ? String(req.query.startDate) : undefined,
       endDate: req.query.endDate ? String(req.query.endDate) : undefined,
+      // 有起点才按窗口加载（实测堆增量 3355MB → 322MB）。
+      // 等价性由 test/window-load.test.cjs 逐位锁定：净值/成交/池子规模/陈旧披露全一致。
+      // 无 startDate 时 computeWindow 返回 null ⇒ 自动退回全量，行为不变。
+      windowLoad: req.query.startDate ? true : false,
     });
     res.status(result.error ? 400 : 200).json(result);
   } catch (e) {

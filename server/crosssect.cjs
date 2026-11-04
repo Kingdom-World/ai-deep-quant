@@ -44,7 +44,7 @@ const REVERSAL_FACTORS = new Set(['rev20', 'rev60', 'rev120']);
  *   字段：用 fore 而非 back —— back 在 sz000001 2020-12-31 有 16.94 的致命异常。
  *   复杂度：O(n + m) 游标推进，不做逐行全量查找（守热路径铁律）。
  */
-function withAdjustedPrices(rows, factors) {
+function withAdjustedPrices(rows, factors, baseDate) {
   const list = Array.isArray(factors)
     ? [...factors].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     : [];
@@ -53,7 +53,11 @@ function withAdjustedPrices(rows, factors) {
     for (const it of list) if (it.date <= date) f = it;
     return f;
   };
-  const first = rows.length ? foreAt(rows[0].date) : null;
+  // 🔴 2026-11-04（窗口加载前置）：baseDate 允许显式锚定「归一化基准日」。
+  //   默认仍取 rows[0].date（行为不变）。按窗口裁剪 rows 时必须传入**裁窗前**的首行日期，
+  //   否则归一化基准随裁剪起点漂移 ⇒ 该票所有 adjClose/adjOpen 被整体缩放 k 倍
+  //   ⇒ 整手取整与资金约束产生非线性差异 ⇒ 净值不可能逐位一致（实测口径会悄悄变）。
+  const first = rows.length ? foreAt(baseDate || rows[0].date) : null;
   const base = first && Number.isFinite(first.fore) && first.fore > 0 ? first.fore : null;
 
   let k = 0;
@@ -76,8 +80,14 @@ function withAdjustedPrices(rows, factors) {
   return rows;
 }
 
-function loadUniverse(dir, minRows) {
+function loadUniverse(dir, minRows, window) {
   const universe = new Map();
+  // 窗口模式下额外登记：合格票总数 + 每票真实末日日期。
+  // 目的：窗口裁剪只影响「行是否驻留内存」，绝不能影响**对外披露的池子规模与陈旧度**。
+  //      被裁掉的票恰恰是最陈旧的（末日早于窗口起点），若不登记，freshness 会少报陈旧 ——
+  //      那等于让披露在有窗口时悄悄变宽松，属于静默的口径退化。
+  const obs = window ? new Map() : null;
+  let total = 0;
   let files = [];
   try {
     files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
@@ -91,11 +101,34 @@ function loadUniverse(dir, minRows) {
         (r) => r.date && Number.isFinite(r.close) && Number.isFinite(r.open) && r.close > 0 && r.open > 0,
       );
       if (rows.length >= minRows) {
-        universe.set(doc.code || f.replace('.json', ''), withAdjustedPrices(rows, doc.factors));
+        // 🔴 2026-11-04 窗口加载（内存优化）：
+        //   ① 入池判定必须仍用**裁剪前**的 rows.length —— 否则池子构成会随窗口变化，
+        //      而「全期行数 ≥ minRows」是写死的口径（含 as-of 偏差），改它=改历史结论。
+        //   ② 归一化基准必须锚定裁剪前的首行日期（见 withAdjustedPrices 的 baseDate 说明）。
+        //   ③ 区间内无任何行的票不驻留（对窗口内每一天都无贡献），但**仍计入池子规模与陈旧度**。
+        const code = doc.code || f.replace('.json', '');
+        total += 1;
+        if (window) {
+          obs.set(code, { lastDate: rows[rows.length - 1].date, firstDate: rows[0].date });
+          const kept = rows.filter(
+            (r) => (!window.from || r.date >= window.from) && (!window.to || r.date <= window.to),
+          );
+          if (kept.length < 2) continue;
+          universe.set(code, withAdjustedPrices(kept, doc.factors, rows[0].date));
+        } else {
+          universe.set(code, withAdjustedPrices(rows, doc.factors));
+        }
       }
     } catch { /* 坏文件跳过 */ }
   }
+  universe.__total = total;
+  if (obs) universe.__obs = obs;
   return universe;
+}
+
+/** 对外报告的池子规模：窗口模式下 loaded 的只是子集，口径必须用合格票总数 */
+function universeSizeOf(universe) {
+  return Number.isFinite(universe.__total) ? universe.__total : universe.size;
 }
 
 // ── 归档内存缓存（S3 · 因子评估的性能前提）──
@@ -124,18 +157,22 @@ function resolveArchiveDir() {
  */
 const UNIVERSE_MIN_ROWS = 80;
 
-function loadUniverseCached(dir, minRows) {
+function loadUniverseCached(dir, minRows, window) {
   const now = Date.now();
+  // 缓存键必须包含窗口：同一 dir 的不同窗口是不同的 universe，
+  // 若只按 dir 缓存，先跑全量再跑窗口会拿到错误的池子（静默错）。
+  const winKey = window ? `${window.from || ''}~${window.to || ''}` : 'FULL';
   if (
     _universeCache &&
     _universeCache.dir === dir &&
+    _universeCache.winKey === winKey &&
     now - _universeCache.at < CACHE_TTL_MS &&
     process.env.CROSSSECT_RELOAD !== '1'
   ) {
     return _universeCache.universe;
   }
-  const universe = loadUniverse(dir, minRows);
-  _universeCache = { dir, at: now, universe };
+  const universe = loadUniverse(dir, minRows, window);
+  _universeCache = { dir, winKey, at: now, universe };
   return universe;
 }
 
@@ -334,17 +371,53 @@ function archiveError(universeSize) {
  * 横截面回测
  * @param opts { factor='mom20', topN=5, rebalanceEvery=20, capital=1000000, slippage=0.001 }
  */
+/** 日期字符串偏移（UTC，避免本地时区把 00:00 推到前一天） */
+function shiftDateDays(dateStr, days) {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * 按回测窗口加载（内存优化，2026-11-04）
+ *
+ * 目的：全量加载时内存随归档规模线性增长（实测 3610 只 → 验证套件峰值 11.2GB）。
+ *      交互式回测通常只关心最近一段区间，没必要把 2015 年起的全部行常驻内存。
+ *
+ * 为什么不是"简单切片"——三个必须同时满足的等价条件（缺一即静默改口径）：
+ *   ① 入池判定仍按**全期行数** ≥ UNIVERSE_MIN_ROWS：否则池子构成随窗口变化，
+ *      而那是写死的口径（含 as-of 偏差），一改历史结论全部作废。
+ *   ② 复权归一化基准仍锚定**裁剪前首行**：否则整票价格被缩放 k 倍，
+ *      整手取整 + 资金约束产生非线性差异，净值不可能逐位一致。
+ *   ③ 预热期必须真正覆盖因子窗口：因子取 factorWin 个交易日，
+ *      故窗口起点按 factorWin 的 3 倍日历日再留 10 天余量（交易日 ≤ 日历日，偏保守）。
+ *
+ * 何时不生效：未传 startDate（全区间回测 / 验证套件）⇒ 无可裁剪起点 ⇒ 返回 null 走全量，
+ * 此时**没有任何内存收益**，这是能力边界，不是缺陷。
+ */
+function computeWindow(opts, factorWin) {
+  if (opts.windowLoad !== true) return null;
+  if (!opts.startDate) return null;
+  return {
+    from: shiftDateDays(opts.startDate, -(factorWin * 3 + 10)),
+    to: opts.endDate || null,
+  };
+}
+
 function runCrossBacktest(opts = {}) {
   const dirAbs = resolveArchiveDir();
-  const universe = loadUniverseCached(dirAbs, UNIVERSE_MIN_ROWS);
-  if (universe.size < 2) {
-    return { error: archiveError(universe.size) };
-  }
   // M3.2：预置因子与自定义表达式在此分派，之后全链路消费同一个 crossSection
+  // ⚠️ 必须先解析因子：窗口预热长度依赖 factorWin，故因子解析要早于池子加载。
   const resolved = resolveFactor(opts.factor ?? 'mom20');
   if (!resolved.ok) return { error: resolved.error };
   const factor = resolved.factor;
   const factorWin = resolved.factorWin;
+  const window = computeWindow(opts, factorWin);
+  const universe = loadUniverseCached(dirAbs, UNIVERSE_MIN_ROWS, window);
+  if (universe.size < 2) {
+    return { error: archiveError(universe.size) };
+  }
   const isRevFactor = resolved.isReversal;
   const emptyGuard = makeEmptyCrossSectionGuard(factor);
   const crossSection = emptyGuard.wrap(resolved.crossSection);
@@ -448,24 +521,41 @@ function computeFreshness(universe, dates, lastDate) {
   let latestBar = '';
   const worst = [];
 
-  for (const [code, rows] of universe) {
-    if (!Array.isArray(rows) || !rows.length) continue;
-    const last = String(rows[rows.length - 1].date || '');
-    if (!last) continue;
+  // 🔴 2026-11-04：窗口加载时 universe 只驻留了区间内的票，
+  //   但 __obs 登记了**全部合格票**的末日日期 —— 陈旧度必须按全池统计，
+  //   否则窗口模式下会漏掉"末日早于窗口起点"的那批最陈旧票（披露变宽松）。
+  const obs = universe.__obs;
+  const eachLast = obs
+    ? (fn) => {
+        for (const [code, o] of obs) fn(code, String(o.lastDate || ''));
+      }
+    : (fn) => {
+        for (const [code, rows] of universe) {
+          if (!Array.isArray(rows) || !rows.length) continue;
+          fn(code, String(rows[rows.length - 1].date || ''));
+        }
+      };
+
+  eachLast((code, last) => {
+    if (!last) return;
     if (last > latestBar) latestBar = last;
     const i = idxOf.get(last);
-    // 该票最后日期不在轴上（如早于回测起点）⇒ 按整段轴长度计为严重陈旧
-    const lag = i === undefined ? dates.length : Math.max(0, endIdx - i);
+    // 该票最后日期不在轴上时，两种情形必须分开处理（2026-11-04 修）：
+    //   · 早于回测起点 ⇒ 该票在整个区间内无行情，按整段轴长计为严重陈旧（原行为）
+    //   · **晚于回测终点** ⇒ 数据比窗口更新，陈旧度为 0（原实现一律记为"整段轴长"，
+    //     导致回测历史区间时 100% 票被报成严重陈旧 —— 那是误报，会让披露失去可信度）
+    const lag = i === undefined ? (last > lastDate ? 0 : dates.length) : Math.max(0, endIdx - i);
     if (lag > STALE) {
       staleCount += 1;
       if (lag > SEVERE) severeCount += 1;
       worst.push({ code, last, lagDays: lag });
     }
-  }
+  });
 
   worst.sort((a, b) => b.lagDays - a.lagDays);
   const top = worst.slice(0, 3);
-  const ratio = universe.size ? +(staleCount / universe.size).toFixed(4) : 0;
+  const poolSize = universeSizeOf(universe);
+  const ratio = poolSize ? +(staleCount / poolSize).toFixed(4) : 0;
   const warning =
     staleCount === 0
       ? null
@@ -476,7 +566,7 @@ function computeFreshness(universe, dates, lastDate) {
   return {
     asOf: lastDate,
     latestBar,
-    universeSize: universe.size,
+    universeSize: universeSizeOf(universe),
     staleCount,
     severeCount,
     staleRatio: ratio,
@@ -684,7 +774,7 @@ function simulateWithCrossSection(cfg) {
     factorWindow: factorWin,
     topN,
     rebalanceEvery,
-    universeSize: universe.size,
+    universeSize: universeSizeOf(universe),
     dataFreshness: computeFreshness(universe, dates, lastDate),
     capital,
     slippage,
@@ -868,7 +958,7 @@ function layerAnalysis(opts = {}) {
     layers,
     rebalanceEvery,
     range: { start: startDate, end: lastDate, bars: dates.length, periods },
-    universeSize: universe.size,
+    universeSize: universeSizeOf(universe),
     dataFreshness: computeFreshness(universe, dates, lastDate),
     layerBasis: '不计费不计滑点（度量因子原始预测力）；层内等权，每调仓期再平衡',
     note: '层号 1 = 因子值最高。层号固定不变，故 mom* 与 rev* 的 strat 方向相反：mom* 买第1层，rev* 买第N层。',

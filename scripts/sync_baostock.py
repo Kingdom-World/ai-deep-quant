@@ -202,7 +202,37 @@ def sync_kline(code_t: str, start: str, today: str) -> dict:
     rows = doc.get("rows", [])
     last = rows[-1]["date"] if rows else None
     q_start = last if last else start
+
+    # 复权因子：先拉，且**无论有没有新日线都要落盘**。
+    # 🔴 2026-11-05 修：原实现把因子拉取放在函数末尾，且只在 `fresh`（有新日线）时写文件
+    #    ⇒ 已经是最新交易的票永远写不进因子。实测 37 只票 factors=[]，而上游对其中多只
+    #    确实有 5~18 条因子（sz002622 / sz300054 / sz002593 / sz300752 / sz002097 已逐只核实）。
+    #    后果不是报错，而是 adjClose 静默退化为原始价：**除权日出现假暴跌**，污染净值与 IC。
+    #    这类错误测试抓不住（数据本身"完整"，只是没复权），所以必须在这里修根。
+    factors_changed = False
+    try:
+        rsf = bs.query_adjust_factor(
+            code=tencent_to_bs(code_t),
+            start_date="2006-01-01",
+            end_date=today,
+        )
+        if rsf.error_code == "0":
+            new_factors = [
+                {"date": r[1], "fore": float(r[2]), "back": float(r[3]), "factor": float(r[4])}
+                for r in rows_of(rsf)
+            ]
+            # 只在真的变了才写盘，避免每天无谓改写所有文件
+            if new_factors and new_factors != doc.get("factors"):
+                doc["factors"] = new_factors
+                factors_changed = True
+    except Exception as e:  # 因子失败不阻塞日线
+        print(f"[sync] {code_t} 复权因子失败: {e}")
+
     if last and last >= today:
+        if factors_changed:
+            doc["updatedAt"] = datetime.now().isoformat(timespec="seconds")
+            atomic_write_json(fname, doc)
+            return {"status": "ok", "newRows": 0}
         return {"status": "up-to-date", "newRows": 0}
 
     rs = bs.query_history_k_data_plus(
@@ -237,21 +267,7 @@ def sync_kline(code_t: str, start: str, today: str) -> dict:
     if fresh:
         rows.extend(fresh)
         doc["rows"] = rows[-12000:]  # 单只上限 12000 根（约 48 年），防无限增长
-    # 复权因子（全量重拉，条数少；覆盖分红送转后因子的变化）
-    try:
-        rsf = bs.query_adjust_factor(
-            code=tencent_to_bs(code_t),
-            start_date="2006-01-01",
-            end_date=today,
-        )
-        if rsf.error_code == "0":
-            doc["factors"] = [
-                {"date": r[1], "fore": float(r[2]), "back": float(r[3]), "factor": float(r[4])}
-                for r in rows_of(rsf)
-            ]
-    except Exception as e:  # 因子失败不阻塞日线
-        print(f"[sync] {code_t} 复权因子失败: {e}")
-    if fresh or last is None:
+    if fresh or last is None or factors_changed:
         doc["updatedAt"] = datetime.now().isoformat(timespec="seconds")
         atomic_write_json(fname, doc)
     return {"status": "ok" if fresh else "no-new", "newRows": len(fresh)}

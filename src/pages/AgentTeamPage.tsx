@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
 import { fmtDateTime } from '../lib/time';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import AgentTeamPanel from '../components/AgentTeamPanel';
 import { theme } from '../lib/theme';
 import { agentsApi } from '../api';
@@ -28,20 +28,31 @@ const DECISION_COLOR: Record<string, string> = {
   BUY: '#ef4444',
   SELL: '#22c55e',
   HOLD: '#facc15',
-  观望: '#94a3b8',
+  观望: '#a5b4cb',
   '降级·分批试探': '#f59e0b',
-  '——': '#94a3b8',
+  '——': '#a5b4cb',
 };
 
 export default function AgentTeamPage() {
-  const navigate = useNavigate();
   const [history, setHistory] = useState<{ id: string; symbol: string; name?: string; mode: string; decision: string; ranAt: string }[]>([]);
+  // 历史报告的三态：加载失败必须与"暂无"区分，否则用户以为报告丢了
+  const [historyState, setHistoryState] = useState<'loading' | 'ok' | 'fail'>('loading');
 
   useEffect(() => {
+    let alive = true;
     agentsApi
       .list()
-      .then((r) => setHistory(r.list ?? []))
-      .catch(() => {});
+      .then((r) => {
+        if (!alive) return;
+        setHistory(r.list ?? []);
+        setHistoryState('ok');
+      })
+      .catch(() => {
+        if (alive) setHistoryState('fail');
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const removeReport = async (id: string, symbol: string) => {
@@ -57,12 +68,12 @@ export default function AgentTeamPage() {
 
   return (
     <div style={{ ...theme.page }}>
-      <div style={{ padding: '20px 24px 44px' }}>
+      <div style={theme.pageWrap}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0 4px', flexWrap: 'wrap' }}>
         <h1 style={{ fontSize: '20px', margin: 0 }}>🤖 Agent 团队股票分析</h1>
         <span style={{ fontSize: '12px', color: '#f59e0b', fontWeight: 600 }}>学术研究演示 · 不构成投资建议</span>
       </div>
-      <p style={{ fontSize: '12.5px', color: '#64748b', margin: '4px 0 16px', maxWidth: 960, lineHeight: 1.8 }}>
+      <p style={{ fontSize: '12.5px', color: '#7c8ba1', margin: '4px 0 16px', maxWidth: 960, lineHeight: 1.8 }}>
         五阶段流水线：数据收集（技术 / 基本面 / 公告与新闻 / 情绪 四分析师并行）→ 多空辩论（两轮，研究主管强制给出 BUY / SELL / HOLD）→
         交易决策（场景推演 + 风险回报比审核）→ 风险评估（激进 / 保守 / 中性三视角辩论）→ 风险主管终审。
         财务 / 公告 / 资金流 / 融资融券数据来自东方财富公开接口，未覆盖的市场与数据自动降级为价格行为代理并明确标注。
@@ -78,7 +89,7 @@ export default function AgentTeamPage() {
             flexWrap: 'wrap',
             marginBottom: 16,
             fontSize: 12.5,
-            color: '#94a3b8',
+            color: '#a5b4cb',
           }}
         >
           <span style={{ fontWeight: 700, color: '#f1f5f9' }}>🔬 Agent 研究</span>
@@ -94,27 +105,38 @@ export default function AgentTeamPage() {
         <div style={{ ...CARD, marginTop: 16 }}>
           <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '10px' }}>🗂️ 历史报告</div>
           {history.length === 0 ? (
-            <div style={{ fontSize: '12.5px', color: '#475569' }}>暂无历史报告——运行一次分析后，这里会保留每次团队运行的完整报告链接。</div>
+            historyState === 'loading' ? (
+              <div role="status" style={{ fontSize: '12.5px', color: '#a5b4cb' }}>历史报告加载中…</div>
+            ) : historyState === 'fail' ? (
+              <div role="status" style={{ fontSize: '12.5px', color: '#f59e0b' }}>⚠️ 历史报告加载失败（不影响上方的分析）——请刷新页面重试。</div>
+            ) : (
+              <div style={{ fontSize: '12.5px', color: '#7c8ba1' }}>暂无历史报告——运行一次分析后，这里会保留每次团队运行的完整报告链接。</div>
+            )
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {history.map((h) => (
+                // 信息区是链接（键盘可达、可新标签页打开），删除按钮与它并列——
+                // 不把按钮嵌进 <a> 里（交互元素嵌套是非法 HTML）
                 <div
                   key={h.id}
-                  style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12.5, backgroundColor: 'rgba(13,19,34,0.7)', borderRadius: 8, padding: '8px 12px', cursor: 'pointer' }}
-                  onClick={() => navigate(`/agents/report/${h.id}`)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12.5, backgroundColor: 'rgba(13,19,34,0.7)', borderRadius: 8, padding: '8px 12px' }}
                 >
-                  <span style={{ color: DECISION_COLOR[h.decision] ?? '#e2e8f0', fontWeight: 800, width: 90 }}>{h.decision}</span>
-                  <span style={{ color: '#e2e8f0' }}>{h.symbol}{h.name ? `（${h.name}）` : ''}</span>
-                  <span style={{ color: '#64748b' }}>{MODE_NAMES[h.mode] ?? h.mode}</span>
-                  <span style={{ marginLeft: 'auto', color: '#475569' }}>{fmtDateTime(h.ranAt)}</span>
-                  <span style={{ color: '#60a5fa' }}>查看报告 →</span>
+                  <Link
+                    to={`/agents/report/${h.id}`}
+                    style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, color: 'inherit', textDecoration: 'none' }}
+                  >
+                    <span style={{ color: DECISION_COLOR[h.decision] ?? '#eef2f8', fontWeight: 800, width: 90 }}>{h.decision}</span>
+                    <span style={{ color: '#eef2f8' }}>{h.symbol}{h.name ? `（${h.name}）` : ''}</span>
+                    <span style={{ color: '#7c8ba1' }}>{MODE_NAMES[h.mode] ?? h.mode}</span>
+                    <span style={{ marginLeft: 'auto', color: '#7c8ba1' }}>{fmtDateTime(h.ranAt)}</span>
+                    <span style={{ color: '#60a5fa' }}>查看报告 →</span>
+                  </Link>
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeReport(h.id, h.symbol);
-                    }}
+                    type="button"
+                    onClick={() => removeReport(h.id, h.symbol)}
+                    aria-label={`删除报告 ${h.id}（${h.symbol}）`}
                     title="删除此报告"
-                    style={{ padding: '3px 10px', fontSize: 11, color: '#f87171', backgroundColor: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.3)', borderRadius: 6, cursor: 'pointer' }}
+                    style={{ padding: '3px 10px', fontSize: 11, color: '#f87171', backgroundColor: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.3)', borderRadius: 6, cursor: 'pointer', flexShrink: 0 }}
                   >
                     删除
                   </button>

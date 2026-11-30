@@ -75,6 +75,8 @@ export default function TopNav() {
   const [sug, setSug] = useState<{ name: string; code: string; market: string }[]>([]);
   const [sugOpen, setSugOpen] = useState(false);
   const suggestTimer = useRef<number | undefined>(undefined);
+  // 请求序号：每次关键词变化 +1，联想请求返回时与自己发出的序号比对，旧结果一律丢弃
+  const suggestSeq = useRef(0);
   const boxRef = useRef<HTMLDivElement>(null);
 
   // ── 滑动指示器（性能约定）──
@@ -82,7 +84,7 @@ export default function TopNav() {
   //   测量为事件驱动（激活变化 / resize(passive) / 字体就绪），无 requestAnimationFrame 常驻循环——
   //   即使页签数量继续增加，静止时也是零开销。
   const scrollRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef(new Map<string, HTMLSpanElement>());
+  const tabRefs = useRef(new Map<string, HTMLElement>());
   const [ind, setInd] = useState<{ x: number; w: number; on: boolean }>({ x: 0, w: 0, on: false });
 
   const activeKey =
@@ -239,13 +241,20 @@ export default function TopNav() {
     measure();
   }, [visibleCount, measure, clampScroll]);
 
-  // 点击外部关闭「更多」下拉
+  // 点击外部 / Esc 关闭「更多」下拉（此前键盘用户没有关闭手段）
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
     document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
   }, []);
 
   const hiddenItems = NAV_ITEMS.slice(visibleCount);
@@ -254,9 +263,11 @@ export default function TopNav() {
   );
   const moreLabel = `更多${hiddenItems.length > 0 ? `(${hiddenItems.length})` : ''} ▾`;
 
-  // 全局搜索联想（300ms 防抖）
+  // 全局搜索联想（300ms 防抖 + 竞态保护）
   useEffect(() => {
     const kwTrim = kw.trim();
+    // 每次关键词变化都让在途请求作废：慢返回的旧关键词结果不得覆盖新结果
+    const seq = ++suggestSeq.current;
     if (kwTrim.length < 2) {
       setSug([]);
       return;
@@ -264,9 +275,11 @@ export default function TopNav() {
     suggestTimer.current = window.setTimeout(async () => {
       try {
         const list = await searchSymbol(kwTrim);
+        if (seq !== suggestSeq.current) return;
         setSug(list.slice(0, 6));
         setSugOpen(true);
       } catch {
+        if (seq !== suggestSeq.current) return;
         setSug([]);
       }
     }, 300);
@@ -318,6 +331,12 @@ export default function TopNav() {
           if (e.key === 'Escape') closeSearch();
         }}
         placeholder="搜索股票（AAPL / 600519 / 茅台）"
+        aria-label="搜索股票"
+        autoComplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={sugOpen && sug.length > 0}
+        aria-controls="pq-global-suggest"
         style={{
           width: '100%',
           boxSizing: 'border-box',
@@ -332,6 +351,9 @@ export default function TopNav() {
       />
       {sugOpen && sug.length > 0 && (
         <div
+          id="pq-global-suggest"
+          role="listbox"
+          aria-label="搜索联想"
           style={{
             position: 'absolute',
             top: 40,
@@ -346,26 +368,30 @@ export default function TopNav() {
           }}
         >
           {sug.map((s) => (
-            <div
+            // 原生按钮：键盘可 Tab 到、Enter 触发（此前 div+onClick 只有鼠标能用）
+            <button
               key={`${s.market}-${s.code}`}
+              type="button"
+              role="option"
+              aria-selected={false}
+              className="dsh-option"
               style={{
+                width: '100%',
                 padding: '8px 12px',
+                font: 'inherit',
                 fontSize: 13,
-                cursor: 'pointer',
+                textAlign: 'left',
+                color: theme.color.text,
+                backgroundColor: 'transparent',
+                border: 'none',
                 display: 'flex',
                 justifyContent: 'space-between',
               }}
               onClick={() => go(s.code)}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLDivElement).style.backgroundColor = '#1e293b';
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLDivElement).style.backgroundColor = 'transparent';
-              }}
             >
               <span>{s.name}</span>
               <span style={{ color: theme.color.textFaint }}>{s.code}</span>
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -420,29 +446,42 @@ export default function TopNav() {
       <style>{`
         .pq-topnav-scroll { overflow-x: auto; scrollbar-width: none; }
         .pq-topnav-scroll::-webkit-scrollbar { display: none; }
+        /* 页签是原生 <button>（键盘可 Tab / Enter 触发）。下面几项把 UA 默认样式重置回
+           与原 <span> 完全一致的排版——font-family / line-height / text-align / background
+           任何一项不同都会改变页签宽度，进而扰动上面的溢出收纳测量。 */
         .pq-tab {
-          padding: 7px 13px; font-size: 13px; border-radius: 8px; cursor: pointer;
+          appearance: none; -webkit-appearance: none;
+          padding: 7px 13px; font-size: 13px; font-family: inherit; line-height: inherit;
+          text-align: left; border-radius: 8px; cursor: pointer;
           white-space: nowrap; flex-shrink: 0;
-          color: #94a3b8; border: 1px solid transparent;
+          color: #a5b4cb; background: transparent; border: 1px solid transparent;
           transition: color .18s ease, background-color .18s ease, border-color .18s ease;
         }
         /* 🔴 激活态刻意不用 font-weight:700 —— 中文方字虽不变宽，但「更多(N) ▾」里的
            数字/箭头加粗会变宽（实测 ±2.5~10px），激活切换就会推挤相邻页签。
            激活标识已有四重：蓝字 + 底色 + 边框 + 底部滑动指示线，无需加粗。 */
-        .pq-tab:hover { color: #e2e8f0; background-color: rgba(96,165,250,0.08); }
+        .pq-tab:hover { color: #eef2f8; background-color: rgba(96,165,250,0.08); }
         .pq-tab-active { color: #60a5fa; background-color: rgba(96,165,250,0.1); border-color: rgba(96,165,250,0.3); }
       `}</style>
 
-      {/* 品牌（手机端只留 logo，把宽度让给页签区；搜索模式下整块暂隐） */}
-      <div
+      {/* 品牌（手机端只留 logo，把宽度让给页签区；搜索模式下整块暂隐）——原生按钮：键盘可达 */}
+      <button
+        type="button"
+        aria-label="返回首页"
+        onClick={() => navigate('/')}
         style={{
           display: narrow && searchOpen ? 'none' : 'flex',
           alignItems: 'center',
           gap: '10px',
           cursor: 'pointer',
           flexShrink: 0,
+          background: 'none',
+          border: 'none',
+          padding: 0,
+          font: 'inherit',
+          color: 'inherit',
+          textAlign: 'left',
         }}
-        onClick={() => navigate('/')}
       >
         <BrandMark size={32} radius={9} shadow="0 4px 14px rgba(37,99,235,0.45)" />
         {!narrow && (
@@ -450,7 +489,7 @@ export default function TopNav() {
             AI深度量化
           </span>
         )}
-      </div>
+      </button>
 
       {/* 页签（窄屏横向滚动，永不换行；底部滑动指示器跟随激活项） */}
       <div
@@ -484,7 +523,8 @@ export default function TopNav() {
         {NAV_ITEMS.slice(0, visibleCount).map((item) => {
           const active = item.match ? location.pathname.startsWith(item.match) : location.pathname === item.path;
           return (
-            <span
+            <button
+              type="button"
               key={item.path}
               ref={(el) => {
                 if (el) tabRefs.current.set(item.path, el);
@@ -492,29 +532,35 @@ export default function TopNav() {
               }}
               onClick={() => navigate(item.path)}
               className={`pq-tab${active ? ' pq-tab-active' : ''}`}
+              aria-current={active ? 'page' : undefined}
               data-label={item.label}
             >
               {item.label}
-            </span>
+            </button>
           );
         })}
         {hiddenItems.length > 0 && (
           <div ref={moreRef} style={{ position: 'relative', flexShrink: 0 }}>
-            <span
+            <button
+              type="button"
               onClick={(e) => {
                 // 面板用 fixed 坐标定位：脱离页签滚动容器的 overflow 裁剪，保证「更多」在任何位置都能完整展开
-                const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                const rect = e.currentTarget.getBoundingClientRect();
                 setMorePos({ top: rect.bottom + 10, right: window.innerWidth - rect.right });
                 setMoreOpen((o) => !o);
               }}
               className={`pq-tab${activeHidden ? ' pq-tab-active' : ''}`}
+              aria-haspopup="true"
+              aria-expanded={moreOpen}
               data-label={moreLabel}
             >
               {/* 显示收起的数量：让用户知道"还有 N 个选项"在折叠里，而不是以为选项丢了 */}
               {moreLabel}
-            </span>
+            </button>
             {moreOpen && (
               <div
+                role="menu"
+                aria-label="更多页面"
                 style={{
                   position: 'fixed',
                   top: morePos.top,
@@ -534,15 +580,22 @@ export default function TopNav() {
                     ? location.pathname.startsWith(item.match)
                     : location.pathname === item.path;
                   return (
-                    <div
+                    <button
+                      type="button"
+                      role="menuitem"
                       key={item.path}
                       onClick={() => {
                         navigate(item.path);
                         setMoreOpen(false);
                       }}
                       style={{
+                        display: 'block',
+                        width: '100%',
                         padding: '9px 14px',
+                        font: 'inherit',
                         fontSize: 13,
+                        textAlign: 'left',
+                        border: 'none',
                         cursor: 'pointer',
                         color: active ? '#60a5fa' : theme.color.textMuted,
                         fontWeight: active ? 700 : 400,
@@ -550,7 +603,7 @@ export default function TopNav() {
                       }}
                     >
                       {item.label}
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -563,15 +616,17 @@ export default function TopNav() {
       {narrow && searchOpen ? (
         <>
           {searchBox({ position: 'relative', flex: 1, minWidth: 0 })}
-          <span
+          <button
+            type="button"
             onClick={closeSearch}
-            style={{ fontSize: 13, color: '#94a3b8', cursor: 'pointer', flexShrink: 0, userSelect: 'none' }}
+            style={{ font: 'inherit', fontSize: 13, color: '#a5b4cb', cursor: 'pointer', flexShrink: 0, userSelect: 'none', background: 'none', border: 'none', padding: 0 }}
           >
             取消
-          </span>
+          </button>
         </>
       ) : narrow ? (
-        <span
+        <button
+          type="button"
           onClick={() => setSearchOpen(true)}
           aria-label="搜索股票"
           title="搜索股票"
@@ -581,10 +636,11 @@ export default function TopNav() {
             justifyContent: 'center',
             width: 36,
             height: 36,
+            padding: 0,
             borderRadius: 8,
             flexShrink: 0,
             cursor: 'pointer',
-            color: '#94a3b8',
+            color: '#a5b4cb',
             border: '1px solid rgba(51,65,85,0.8)',
             backgroundColor: 'rgba(13,19,34,0.8)',
           }}
@@ -593,7 +649,7 @@ export default function TopNav() {
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.8-3.8" />
           </svg>
-        </span>
+        </button>
       ) : (
         searchBox({ position: 'relative', width: 'clamp(150px, 16vw, 230px)', flexShrink: 0 })
       )}

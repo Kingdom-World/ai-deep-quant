@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { authApi, type InviteEntry } from '../api';
 import { theme } from '../lib/theme';
+import Modal from './Modal';
 
 const INPUT = {
   boxSizing: 'border-box' as const,
@@ -50,7 +51,7 @@ const BTN_GHOST = {
 
 /** 单张码的状态（三态之外再加"已过期"） */
 function stateOf(c: InviteEntry): { label: string; color: string } {
-  if (c.revoked) return { label: '已吊销', color: '#94a3b8' };
+  if (c.revoked) return { label: '已吊销', color: '#a5b4cb' };
   if (c.usedBy) return { label: '已使用', color: '#60a5fa' };
   if (c.expiresAt && Date.parse(c.expiresAt) < Date.now()) return { label: '已过期', color: '#f59e0b' };
   return { label: '可用', color: '#4ade80' };
@@ -129,26 +130,7 @@ export default function InviteManagerModal({ onClose }: { onClose: () => void })
   const unused = codes.filter((c) => !c.usedBy && !c.revoked).length;
 
   return (
-    <div
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 300,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'rgba(4,8,16,0.66)',
-        backdropFilter: 'blur(4px)',
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose();
-        }}
-        style={{ ...theme.glass, width: 620, maxWidth: '94vw', maxHeight: '86vh', overflowY: 'auto', padding: '22px 22px 18px' }}
-      >
+    <Modal label="邀请码管理" onClose={onClose} width={620} maxHeight="86vh" panelStyle={{ padding: '22px 22px 18px' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 4 }}>
           <div style={{ fontSize: 16, fontWeight: 700, color: theme.color.text }}>邀请码管理</div>
           <div style={{ fontSize: 12, color: theme.color.textFaint }}>
@@ -212,7 +194,9 @@ export default function InviteManagerModal({ onClose }: { onClose: () => void })
             还没有邀请码 —— 在上面填个备注，点「生成邀请码」
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          // 五列定宽（约 520px）：窄屏在面板内横向滚动，而不是把列挤到互相重叠
+          <div className="dsh-table-wrap">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 520 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '150px 66px 1fr 96px 92px', gap: 8, fontSize: 11, color: theme.color.textFaint, padding: '0 8px 4px' }}>
               <span>邀请码</span>
               <span>状态</span>
@@ -261,14 +245,14 @@ export default function InviteManagerModal({ onClose }: { onClose: () => void })
               );
             })}
           </div>
+          </div>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 18 }}>
-          <button style={{ ...BTN_GHOST, padding: '9px 18px', fontSize: 13 }} onClick={onClose}>
+          <button type="button" style={{ ...BTN_GHOST, padding: '9px 18px', fontSize: 13 }} onClick={onClose}>
             关闭
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

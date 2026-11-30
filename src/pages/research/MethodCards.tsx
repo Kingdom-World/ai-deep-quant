@@ -54,7 +54,7 @@ export default function MethodCards() {
           {METHODS.map((m) => (
             <div key={m.t} style={{ padding: '12px 14px', backgroundColor: 'rgba(13,19,34,0.6)', borderRadius: 10, border: '1px solid rgba(51,65,85,0.6)' }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: '#60a5fa', marginBottom: 6 }}>{m.t}</div>
-              <div style={{ fontSize: 12, color: '#94a3b8', lineHeight: 1.7 }}>{m.d}</div>
+              <div style={{ fontSize: 12, color: '#a5b4cb', lineHeight: 1.7 }}>{m.d}</div>
             </div>
           ))}
         </div>

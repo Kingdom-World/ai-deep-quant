@@ -24,7 +24,7 @@ type DagNode = {
 type DagColumn = { title: string; nodes: DagNode[] };
 
 const VERDICT_COLOR: Record<string, string> = { BUY: '#ef4444', SELL: '#22c55e', HOLD: '#60a5fa', 观望: '#60a5fa', 偏多: '#ef4444', 偏空: '#22c55e' };
-const NEUTRAL = '#94a3b8';
+const NEUTRAL = '#a5b4cb';
 const RULE_DOT = '#f59e0b';
 const LLM_DOT = '#3b82f6';
 
@@ -164,7 +164,7 @@ export default function WorkflowDag({ trace }: { trace: any }) {
           }),
         )}
       </svg>
-      <div style={{ fontSize: 11, color: '#64748b', padding: '2px 6px 0' }}>
+      <div style={{ fontSize: 11, color: '#7c8ba1', padding: '2px 6px 0' }}>
         {allRule
           ? '本次全部席位由本地规则引擎产出（云端大模型未配置）——琥珀点为规则引擎席位'
           : '琥珀点=规则引擎产出 · 蓝点=LLM 产出'}

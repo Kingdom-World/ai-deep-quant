@@ -291,9 +291,18 @@ export default function HomePage() {
     addFavoriteEntry({ symbol: sym, market, name });
     // 服务端为主：await 等待落库，随后 loadFavorites() 的 list() 才能读到新条目
     //   （GUI 检查 Bug1：此前 fire-and-forget + 立即刷新 → 读到旧表 → 界面"暂无收藏"直到手动刷新）
-    await watchlistApi.add({ symbol: sym, name }).catch(() => {});
+    // 云端失败不得吞掉：列表以服务端为准（见 loadFavorites），add 失败的条目刷新后不会出现，
+    // 此前却无条件提示"已收藏"——用户以为收藏成功，稍后就找不到
+    const cloudOk = await watchlistApi.add({ symbol: sym, name }).then(
+      (r) => !!r?.ok,
+      () => false,
+    );
     setFavInput('');
-    setFavMsg(`已收藏「${sym}」(${marketLabel(market)})`);
+    setFavMsg(
+      cloudOk
+        ? `已收藏「${sym}」(${marketLabel(market)})`
+        : `⚠️「${sym}」未能同步到云端：若下方列表里没有出现，说明本次收藏未保存，请稍后重试`,
+    );
     await loadFavorites();
   };
 
@@ -444,13 +453,13 @@ export default function HomePage() {
     const cur = marketToCurrency(item.market);
     const scoreColor =
       item.score === null
-        ? '#64748b'
+        ? '#7c8ba1'
         : item.score >= 80
           ? '#ef4444'
           : item.score >= 65
             ? '#f59e0b'
             : item.score >= 45
-              ? '#94a3b8'
+              ? '#a5b4cb'
               : '#22c55e';
     return (
       <div
@@ -483,7 +492,7 @@ export default function HomePage() {
           <span
             style={{
               fontSize: '11px',
-              color: '#64748b',
+              color: '#7c8ba1',
               backgroundColor: '#1e293b',
               padding: '2px 8px',
               borderRadius: '999px',
@@ -492,7 +501,7 @@ export default function HomePage() {
             {marketLabel(item.market)}
           </span>
         </div>
-        <div style={{ fontSize: '13px', color: '#94a3b8', flex: '1 1 120px', minWidth: '90px' }}>
+        <div style={{ fontSize: '13px', color: '#a5b4cb', flex: '1 1 120px', minWidth: '90px' }}>
           {item.name}
         </div>
         <div
@@ -547,7 +556,7 @@ export default function HomePage() {
         // overflow: clip 与 hidden 裁剪效果相同，但**不创建滚动容器**——
         // 原先的 hidden 会让 sticky 导航在首页失效（祖先带 overflow 即失效的 CSS 规则）
         overflow: 'clip',
-        color: '#e2e8f0',
+        color: '#eef2f8',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
@@ -572,30 +581,32 @@ export default function HomePage() {
         <div style={{ overflow: 'hidden', borderBottom: '1px solid #1e293b', backgroundColor: 'rgba(10,14,23,0.72)' }}>
           <div style={{ display: 'flex', gap: '44px', width: 'max-content', padding: '7px 0', animation: 'pq-ticker 32s linear infinite' }}>
             {[...indices, ...indices].map((q, i) => (
-              <span
+              <button
+                type="button"
                 key={i}
-                style={{ fontSize: 12, fontFamily: 'Consolas, monospace', whiteSpace: 'nowrap', color: '#94a3b8', cursor: 'pointer' }}
+                style={{ fontSize: 12, fontFamily: 'Consolas, monospace', lineHeight: 'inherit', whiteSpace: 'nowrap', color: '#a5b4cb', cursor: 'pointer', background: 'none', border: 'none', padding: 0, textAlign: 'left' }}
                 onClick={() => navigate(`/stock/${q.symbol}`)}
+                aria-label={`查看${q.name} ${q.symbol}`}
               >
                 {q.name}{' '}
                 <span style={{ color: '#f1f5f9' }}>{q.price !== null ? q.price.toFixed(2) : '--'}</span>{' '}
                 <span style={{ color: pctColor(q.changePercent) }}>
                   {(q.changePercent ?? 0) >= 0 ? '▲' : '▼'} {Math.abs(q.changePercent ?? 0).toFixed(2)}%
                 </span>
-              </span>
+              </button>
             ))}
           </div>
         </div>
       )}
 
       {/* ── 主体 ── */}
-      <main style={{ padding: '28px 24px 48px' }}>
+      <main style={theme.pageWrap}>
         {/* Hero 标语 */}
         <section style={{ textAlign: 'center', margin: '14px 0 40px', position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 12 }}>
             {['实时行情', '多因子评分', '策略回测', '模拟撮合', 'Agent 团队'].map((tag) => (
               <span key={tag} style={{
-                fontSize: 11, color: '#64748b', backgroundColor: 'rgba(96,165,250,0.06)',
+                fontSize: 11, color: '#7c8ba1', backgroundColor: 'rgba(96,165,250,0.06)',
                 border: '1px solid rgba(96,165,250,0.15)', borderRadius: 999, padding: '3px 12px',
                 fontFamily: 'Consolas, monospace', letterSpacing: '0.5px',
               }}>{tag}</span>
@@ -614,10 +625,10 @@ export default function HomePage() {
           >
             AI深度量化
           </h1>
-          <p style={{ fontSize: 14, color: '#64748b', margin: '0 0 6px', letterSpacing: '2px', fontFamily: 'Consolas, monospace' }}>
+          <p style={{ fontSize: 14, color: '#7c8ba1', margin: '0 0 6px', letterSpacing: '2px', fontFamily: 'Consolas, monospace' }}>
             DATA-DRIVEN QUANTITATIVE RESEARCH
           </p>
-          <p style={{ fontSize: '14px', color: '#94a3b8', margin: 0 }}>
+          <p style={{ fontSize: '14px', color: '#a5b4cb', margin: 0 }}>
             真实市场数据 · 多因子量化分析 · 策略回测 · 模拟撮合 · 每 10 秒自动更新
           </p>
         </section>
@@ -641,9 +652,9 @@ export default function HomePage() {
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontSize: 11, color: '#64748b', letterSpacing: 1 }}>市场情绪</span>
-                <b style={{ fontSize: 22, color: mood.score >= 60 ? '#ef4444' : mood.score >= 45 ? '#e2e8f0' : '#60a5fa' }}>{mood.score}</b>
-                <span style={{ fontSize: 11, color: '#64748b' }}>
+                <span style={{ fontSize: 11, color: '#7c8ba1', letterSpacing: 1 }}>市场情绪</span>
+                <b style={{ fontSize: 22, color: mood.score >= 60 ? '#ef4444' : mood.score >= 45 ? '#eef2f8' : '#60a5fa' }}>{mood.score}</b>
+                <span style={{ fontSize: 11, color: '#7c8ba1' }}>
                   {mood.score >= 75 ? '过热' : mood.score >= 60 ? '偏暖' : mood.score >= 45 ? '中性' : mood.score >= 30 ? '偏冷' : '冰点'}
                 </span>
               </span>
@@ -651,18 +662,20 @@ export default function HomePage() {
               <span style={{ color: '#22c55e' }}>▼ {mood.down}</span>
               <span style={{ color: '#f87171' }}>涨停 {mood.limitUp}</span>
               <span style={{ color: '#4ade80' }}>跌停 {mood.limitDown}</span>
-              <span style={{ color: '#94a3b8' }}>成交 {(mood.totalAmount / 1e12).toFixed(2)} 万亿</span>
+              <span style={{ color: '#a5b4cb' }}>成交 {(mood.totalAmount / 1e12).toFixed(2)} 万亿</span>
               <span style={{ flex: 1 }} />
               <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 {mood.industries.slice(0, 4).map((i) => (
-                  <span
+                  <button
+                    type="button"
                     key={i.name}
-                    style={{ fontSize: 12, padding: '2px 9px', borderRadius: 999, backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#fca5a5', cursor: 'pointer' }}
+                    style={{ font: 'inherit', fontSize: 12, lineHeight: 'inherit', padding: '2px 9px', borderRadius: 999, backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#fca5a5', cursor: 'pointer' }}
                     onClick={() => navigate('/screener')}
                     title="前往选股页查看"
+                    aria-label={`前往选股页查看 ${i.name} 板块`}
                   >
                     {i.name} +{i.avgPct}%
-                  </span>
+                  </button>
                 ))}
                 <button
                   onClick={() => navigate('/screener')}
@@ -699,7 +712,7 @@ export default function HomePage() {
                       marginLeft: '10px',
                       fontSize: '12px',
                       fontWeight: 500,
-                      color: st.open ? '#ef4444' : '#94a3b8',
+                      color: st.open ? '#ef4444' : '#a5b4cb',
                       backgroundColor: 'rgba(255,255,255,0.04)',
                       padding: '2px 10px',
                       borderRadius: '999px',
@@ -714,7 +727,7 @@ export default function HomePage() {
             <span
               style={{
                 fontSize: '11px',
-                color: '#64748b',
+                color: '#7c8ba1',
                 backgroundColor: '#111827',
                 border: '1px solid #1e293b',
                 padding: '3px 10px',
@@ -726,14 +739,14 @@ export default function HomePage() {
                 : '数据源：新浪/腾讯公开接口（行情）· 东方财富公开接口（板块/资金/财务/公告/新闻）'}
             </span>
             {indicesUpdatedAt && (
-              <span style={{ fontSize: '12px', color: '#475569', marginBottom: '16px' }}>
+              <span style={{ fontSize: '12px', color: '#7c8ba1', marginBottom: '16px' }}>
                 ● 每 {INDEX_REFRESH_MS / 1000} 秒自动刷新 · 更新于 {indicesUpdatedAt}
               </span>
             )}
           </div>
 
           <div style={{ marginBottom: '24px' }}>
-            <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '10px' }}>
+            <div style={{ fontSize: '13px', color: '#7c8ba1', marginBottom: '10px' }}>
               大盘指数
               {indicesError && (
                 <span style={{ marginLeft: '8px', color: '#f87171' }}>
@@ -776,13 +789,13 @@ export default function HomePage() {
                       (e.currentTarget as HTMLDivElement).style.boxShadow = 'none';
                     }}
                   >
-                    <div style={{ fontSize: '13px', color: '#94a3b8' }}>{q.name}</div>
+                    <div style={{ fontSize: '13px', color: '#a5b4cb' }}>{q.name}</div>
                     {indicesLoading && q.price === null ? (
-                      <div style={{ fontSize: '16px', color: '#64748b', marginTop: '8px' }}>
+                      <div style={{ fontSize: '16px', color: '#7c8ba1', marginTop: '8px' }}>
                         加载中...
                       </div>
                     ) : q.price === null ? (
-                      <div style={{ fontSize: '16px', color: '#64748b', marginTop: '8px' }}>
+                      <div style={{ fontSize: '16px', color: '#7c8ba1', marginTop: '8px' }}>
                         暂无数据
                       </div>
                     ) : (
@@ -824,7 +837,7 @@ export default function HomePage() {
         <section style={{ marginBottom: '36px' }}>
           <h2 style={{ fontSize: '20px', fontWeight: '600', margin: '0 0 16px', color: '#f1f5f9' }}>
             🧭 板块与资金
-            <span style={{ fontSize: '12px', color: '#64748b', marginLeft: 10, fontWeight: 400 }}>数据来自东方财富公开接口 · 30 秒缓存</span>
+            <span style={{ fontSize: '12px', color: '#7c8ba1', marginLeft: 10, fontWeight: 400 }}>数据来自东方财富公开接口 · 30 秒缓存</span>
           </h2>
           <SectorMarketPanel />
         </section>
@@ -845,7 +858,7 @@ export default function HomePage() {
             >
               ⭐ 我的收藏
             </h2>
-            <span style={{ fontSize: '12px', color: '#475569', marginBottom: '16px' }}>
+            <span style={{ fontSize: '12px', color: '#7c8ba1', marginBottom: '16px' }}>
               收藏云端同步至账号，换设备登录即见（首访自动迁移本地收藏）
             </span>
           </div>
@@ -872,7 +885,7 @@ export default function HomePage() {
                 maxWidth: '320px',
                 padding: '9px 14px',
                 fontSize: '13px',
-                color: '#e2e8f0',
+                color: '#eef2f8',
                 backgroundColor: '#111827',
                 border: '1px solid #334155',
                 borderRadius: '8px',
@@ -898,7 +911,7 @@ export default function HomePage() {
           </div>
 
           {favLoading && (
-            <div style={{ textAlign: 'center', color: '#64748b', padding: '24px 0' }}>
+            <div style={{ textAlign: 'center', color: '#7c8ba1', padding: '24px 0' }}>
               ⏳ 正在加载收藏数据...
             </div>
           )}
@@ -906,7 +919,7 @@ export default function HomePage() {
             <div
               style={{
                 textAlign: 'center',
-                color: '#64748b',
+                color: '#7c8ba1',
                 padding: '28px',
                 backgroundColor: '#0d1322',
                 borderRadius: '12px',
@@ -960,7 +973,7 @@ export default function HomePage() {
             >
               📊 今日观察 · 量化因子评分
             </h2>
-            <span style={{ fontSize: '12px', color: '#475569', marginBottom: '16px' }}>
+            <span style={{ fontSize: '12px', color: '#7c8ba1', marginBottom: '16px' }}>
               基于趋势/动量/量能/波动/位置五因子模型，每日自动量化评分
               {scoreTime && (
                 <span
@@ -980,7 +993,7 @@ export default function HomePage() {
           </div>
 
           {recLoading && (
-            <div style={{ textAlign: 'center', color: '#64748b', padding: '32px 0' }}>
+            <div style={{ textAlign: 'center', color: '#7c8ba1', padding: '32px 0' }}>
               <span className="dsh-spin" style={{ marginRight: '8px' }}>
                 ⏳
               </span>
@@ -1034,7 +1047,7 @@ export default function HomePage() {
                       <ScoreRing
                         score={r.score}
                         color={
-                          r.score >= 80 ? '#ef4444' : r.score >= 65 ? '#f59e0b' : r.score >= 45 ? '#60a5fa' : '#94a3b8'
+                          r.score >= 80 ? '#ef4444' : r.score >= 65 ? '#f59e0b' : r.score >= 45 ? '#60a5fa' : '#a5b4cb'
                         }
                       />
                     </div>
@@ -1042,7 +1055,7 @@ export default function HomePage() {
                 ),
               )}
               {recommends.length === 0 && (
-                <div style={{ textAlign: 'center', color: '#64748b', padding: '24px' }}>
+                <div style={{ textAlign: 'center', color: '#7c8ba1', padding: '24px' }}>
                   暂无推荐结果，请稍后重试
                 </div>
               )}
@@ -1116,7 +1129,7 @@ export default function HomePage() {
                 <div
                   style={{
                     fontSize: '13px',
-                    color: '#94a3b8',
+                    color: '#a5b4cb',
                     marginTop: '6px',
                     lineHeight: '1.6',
                   }}

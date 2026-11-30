@@ -74,21 +74,21 @@ export default function ExposurePanel() {
           {loading ? '计算中…' : data ? '重新计算' : '计算暴露'}
         </button>
       </div>
-      <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '10px' }}>
+      <div style={{ fontSize: '12px', color: '#7c8ba1', marginBottom: '10px' }}>
         按持仓市值加权各标的的因子值。需要取行情，故不随页面自动刷新。
       </div>
 
       {err && <div style={{ fontSize: '13px', color: '#f87171' }}>{err}</div>}
 
       {!data && !err && !loading && (
-        <div style={{ fontSize: '13px', color: '#64748b' }}>点击「计算暴露」查看组合在动量/反转等因子上的暴露。</div>
+        <div style={{ fontSize: '13px', color: '#7c8ba1' }}>点击「计算暴露」查看组合在动量/反转等因子上的暴露。</div>
       )}
 
       {data && (
         <>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
-              <tr style={{ color: '#64748b', fontSize: '12px' }}>
+              <tr style={{ color: '#7c8ba1', fontSize: '12px' }}>
                 <th style={{ textAlign: 'left', padding: '6px 4px' }}>因子</th>
                 <th style={{ textAlign: 'right', padding: '6px 4px' }}>组合暴露</th>
                 <th style={{ textAlign: 'right', padding: '6px 4px' }}>基准（中位数）</th>
@@ -102,17 +102,17 @@ export default function ExposurePanel() {
                 const rel = b && f.exposure !== null ? f.exposure - b.median : null;
                 return (
                   <tr key={f.factor} style={{ borderTop: '1px solid #1e293b' }}>
-                    <td style={{ padding: '7px 4px', color: '#e2e8f0', fontWeight: 600 }}>{f.factor}</td>
-                    <td style={{ textAlign: 'right', padding: '7px 4px', color: f.ok ? (f.exposure! >= 0 ? '#f87171' : '#4ade80') : '#64748b' }}>
+                    <td style={{ padding: '7px 4px', color: '#eef2f8', fontWeight: 600 }}>{f.factor}</td>
+                    <td style={{ textAlign: 'right', padding: '7px 4px', color: f.ok ? (f.exposure! >= 0 ? '#f87171' : '#4ade80') : '#7c8ba1' }}>
                       {f.ok ? pct(f.exposure) : '—'}
                     </td>
-                    <td style={{ textAlign: 'right', padding: '7px 4px', color: '#94a3b8' }}>
+                    <td style={{ textAlign: 'right', padding: '7px 4px', color: '#a5b4cb' }}>
                       {b ? `${pct(b.median)}（n=${b.count}）` : '—'}
                     </td>
-                    <td style={{ textAlign: 'right', padding: '7px 4px', color: rel === null ? '#64748b' : rel >= 0 ? '#f87171' : '#4ade80' }}>
+                    <td style={{ textAlign: 'right', padding: '7px 4px', color: rel === null ? '#7c8ba1' : rel >= 0 ? '#f87171' : '#4ade80' }}>
                       {rel === null ? '—' : pp(rel)}
                     </td>
-                    <td style={{ textAlign: 'right', padding: '7px 4px', color: f.coverage >= 0.9999 ? '#64748b' : '#fbbf24' }}>
+                    <td style={{ textAlign: 'right', padding: '7px 4px', color: f.coverage >= 0.9999 ? '#7c8ba1' : '#fbbf24' }}>
                       {f.coverage >= 0.9999 ? '全覆盖' : `${(f.coverage * 100).toFixed(0)}%`}
                     </td>
                   </tr>
@@ -124,19 +124,19 @@ export default function ExposurePanel() {
           {/* 组合级绩效指标（与回测引擎同口径：quant.equityMetrics 单源） */}
           {data.metrics && (
             <div style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '12px' }}>
-              <span style={{ background: '#1e293b', borderRadius: '6px', padding: '4px 8px', color: '#e2e8f0' }}>
+              <span style={{ background: '#1e293b', borderRadius: '6px', padding: '4px 8px', color: '#eef2f8' }}>
                 年化 <b style={{ color: data.metrics.annualized >= 0 ? '#4ade80' : '#f87171' }}>{data.metrics.annualized.toFixed(2)}%</b>
               </span>
-              <span style={{ background: '#1e293b', borderRadius: '6px', padding: '4px 8px', color: '#e2e8f0' }}>
+              <span style={{ background: '#1e293b', borderRadius: '6px', padding: '4px 8px', color: '#eef2f8' }}>
                 年化波动 {data.metrics.annualVol.toFixed(2)}%
               </span>
-              <span style={{ background: '#1e293b', borderRadius: '6px', padding: '4px 8px', color: '#e2e8f0' }}>
+              <span style={{ background: '#1e293b', borderRadius: '6px', padding: '4px 8px', color: '#eef2f8' }}>
                 Sharpe {data.metrics.sharpe ?? '—'}
               </span>
-              <span style={{ background: '#1e293b', borderRadius: '6px', padding: '4px 8px', color: '#e2e8f0' }}>
+              <span style={{ background: '#1e293b', borderRadius: '6px', padding: '4px 8px', color: '#eef2f8' }}>
                 最大回撤 <b style={{ color: '#fbbf24' }}>{data.metrics.maxDrawdownPct.toFixed(2)}%</b>
               </span>
-              <span style={{ background: '#1e293b', borderRadius: '6px', padding: '4px 8px', color: '#64748b' }}>
+              <span style={{ background: '#1e293b', borderRadius: '6px', padding: '4px 8px', color: '#7c8ba1' }}>
                 样本 {data.metrics.days} 个交易日
               </span>
             </div>
@@ -153,8 +153,8 @@ export default function ExposurePanel() {
                 ['样本', `${data.metrics.days} 日`],
               ].map(([label, val]) => (
                 <div key={label} style={{ background: '#1e293b', borderRadius: '8px', padding: '6px 10px' }}>
-                  <span style={{ color: '#64748b' }}>{label}</span>
-                  <span style={{ color: '#e2e8f0', fontWeight: 600, marginLeft: '6px' }}>{val}</span>
+                  <span style={{ color: '#7c8ba1' }}>{label}</span>
+                  <span style={{ color: '#eef2f8', fontWeight: 600, marginLeft: '6px' }}>{val}</span>
                 </div>
               ))}
             </div>
@@ -181,12 +181,12 @@ export default function ExposurePanel() {
           )}
 
           {data.benchmark && !data.benchmark.ok && (
-            <div style={{ marginTop: '8px', fontSize: '12px', color: '#64748b' }}>
+            <div style={{ marginTop: '8px', fontSize: '12px', color: '#7c8ba1' }}>
               基准不可用（{data.benchmark.error || '未知原因'}）—— 上表「相对」列为空。
             </div>
           )}
 
-          <div style={{ marginTop: '10px', fontSize: '11px', color: '#475569', lineHeight: 1.7 }}>
+          <div style={{ marginTop: '10px', fontSize: '11px', color: '#7c8ba1', lineHeight: 1.7 }}>
             口径：因子值为小数（0.1439 = 14.39%）；相对暴露用百分点 pp；rev 类在引擎内已取负（= −mom）；
             基准为全市场等距抽样 20 只的中位数。以上为事实陈述，不构成调仓建议。
           </div>

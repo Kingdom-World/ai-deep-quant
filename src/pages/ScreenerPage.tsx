@@ -101,11 +101,11 @@ export default function ScreenerPage() {
 
   return (
     <div style={{ ...theme.page }}>
-      <div style={{ padding: '20px 24px' }}>
+      <div style={theme.pageWrap}>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0 14px' }}>
         <h1 style={{ fontSize: 20, margin: 0 }}>🔍 全市场选股</h1>
-        <span style={{ fontSize: 12, color: '#64748b' }}>
+        <span style={{ fontSize: 12, color: '#7c8ba1' }}>
           实时快照扫描全 A（东财公开数据 · 60 秒缓存）· 结果仅供研究，不构成投资建议
         </span>
       </div>
@@ -115,20 +115,20 @@ export default function ScreenerPage() {
         {mood ? (
           <>
             <div style={{ textAlign: 'center', minWidth: 96 }}>
-              <div style={{ fontSize: 11, color: '#64748b', letterSpacing: 1 }}>市场情绪</div>
+              <div style={{ fontSize: 11, color: '#7c8ba1', letterSpacing: 1 }}>市场情绪</div>
               <div style={{ fontSize: 30, fontWeight: 800, color: moodColor(mood.score) }}>{mood.score}</div>
-              <div style={{ fontSize: 11, color: '#64748b' }}>{moodLabel(mood.score)}{mood.stale ? ' · 缓存' : ''}</div>
+              <div style={{ fontSize: 11, color: '#7c8ba1' }}>{moodLabel(mood.score)}{mood.stale ? ' · 缓存' : ''}</div>
             </div>
             <div style={{ display: 'flex', gap: 16, fontSize: 13, flexWrap: 'wrap' }}>
               <span style={{ color: '#ef4444' }}>▲ 上涨 <b>{mood.up}</b></span>
               <span style={{ color: '#22c55e' }}>▼ 下跌 <b>{mood.down}</b></span>
-              <span style={{ color: '#64748b' }}>平 {mood.flat}</span>
+              <span style={{ color: '#7c8ba1' }}>平 {mood.flat}</span>
               <span style={{ color: '#f87171' }}>涨停 <b>{mood.limitUp}</b></span>
               <span style={{ color: '#4ade80' }}>跌停 <b>{mood.limitDown}</b></span>
-              <span style={{ color: '#94a3b8' }}>总成交 {fmtYi(mood.totalAmount)}</span>
+              <span style={{ color: '#a5b4cb' }}>总成交 {fmtYi(mood.totalAmount)}</span>
             </div>
             <div style={{ flex: 1, minWidth: 240 }}>
-              <div style={{ fontSize: 11, color: '#64748b', marginBottom: 4 }}>领涨行业</div>
+              <div style={{ fontSize: 11, color: '#7c8ba1', marginBottom: 4 }}>领涨行业</div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {mood.industries.slice(0, 5).map((i) => (
                   <span key={i.name} style={{ fontSize: 12, padding: '3px 9px', borderRadius: 999, backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: '#fca5a5', cursor: 'pointer' }} title={`平均涨幅 ${i.avgPct}% · 上涨占比 ${(i.upRatio * 100).toFixed(0)}%`}>
@@ -146,7 +146,7 @@ export default function ScreenerPage() {
         ) : moodError ? (
           <span style={{ color: '#f87171', fontSize: 13 }}>⚠️ 市场温度计暂不可用：{moodError}</span>
         ) : (
-          <span style={{ color: '#64748b', fontSize: 13 }}>市场温度计加载中…</span>
+          <span style={{ color: '#7c8ba1', fontSize: 13 }}>市场温度计加载中…</span>
         )}
       </div>
 
@@ -173,7 +173,7 @@ export default function ScreenerPage() {
         ))}
       </div>
       {cur && (
-        <div style={{ fontSize: 12, color: '#64748b', marginBottom: 10 }}>
+        <div style={{ fontSize: 12, color: '#7c8ba1', marginBottom: 10 }}>
           当前策略：<b style={{ color: '#93c5fd' }}>{cur.name}</b> —— {cur.desc}
         </div>
       )}
@@ -191,11 +191,11 @@ export default function ScreenerPage() {
               行业：{industryFilter} ✕
             </button>
           )}
-          {loading && <span style={{ fontSize: 12, color: '#64748b' }}>扫描中…</span>}
+          {loading && <span style={{ fontSize: 12, color: '#7c8ba1' }}>扫描中…</span>}
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
-            <tr style={{ color: '#64748b', fontSize: 12 }}>
+            <tr style={{ color: '#7c8ba1', fontSize: 12 }}>
               {['代码', '名称', '现价', '涨幅', '换手%', '量比', '成交额', '市值', '行业'].map((h) => (
                 <th key={h} style={{ textAlign: 'left', padding: '6px 8px', fontWeight: 500 }}>{h}</th>
               ))}
@@ -210,17 +210,17 @@ export default function ScreenerPage() {
                 title="打开量化看板"
               >
                 <td style={{ padding: '7px 8px', fontFamily: 'Consolas, monospace', color: '#93c5fd' }}>{r.code}</td>
-                <td style={{ padding: '7px 8px', color: '#e2e8f0', fontWeight: 600 }}>{r.name}</td>
+                <td style={{ padding: '7px 8px', color: '#eef2f8', fontWeight: 600 }}>{r.name}</td>
                 <td style={{ padding: '7px 8px' }}>{r.price.toFixed(2)}</td>
                 <td style={{ padding: '7px 8px', color: pctColor(r.pct), fontWeight: 700 }}>
                   {r.pct > 0 ? '+' : ''}{r.pct.toFixed(2)}%
                 </td>
-                <td style={{ padding: '7px 8px', color: r.turnover >= 10 ? '#facc15' : '#94a3b8' }}>{r.turnover.toFixed(1)}</td>
-                <td style={{ padding: '7px 8px', color: r.volRatio >= 3 ? '#facc15' : '#94a3b8' }}>{r.volRatio.toFixed(1)}</td>
-                <td style={{ padding: '7px 8px', color: '#94a3b8' }}>{fmtYi(r.amount)}</td>
-                <td style={{ padding: '7px 8px', color: '#64748b' }}>{fmtCap(r.mktCap)}</td>
+                <td style={{ padding: '7px 8px', color: r.turnover >= 10 ? '#facc15' : '#a5b4cb' }}>{r.turnover.toFixed(1)}</td>
+                <td style={{ padding: '7px 8px', color: r.volRatio >= 3 ? '#facc15' : '#a5b4cb' }}>{r.volRatio.toFixed(1)}</td>
+                <td style={{ padding: '7px 8px', color: '#a5b4cb' }}>{fmtYi(r.amount)}</td>
+                <td style={{ padding: '7px 8px', color: '#7c8ba1' }}>{fmtCap(r.mktCap)}</td>
                 <td
-                  style={{ padding: '7px 8px', color: '#64748b', cursor: 'pointer' }}
+                  style={{ padding: '7px 8px', color: '#7c8ba1', cursor: 'pointer' }}
                   onClick={(e) => { e.stopPropagation(); setIndustryFilter(r.industry); }}
                   title="点击筛选同行业"
                 >
@@ -229,7 +229,7 @@ export default function ScreenerPage() {
               </tr>
             ))}
             {!rows.length && !loading && !error && (
-              <tr><td colSpan={9} style={{ padding: '18px 8px', color: '#475569', textAlign: 'center' }}>当前策略暂无命中（快照约 60 秒刷新，可稍后重试或换策略）</td></tr>
+              <tr><td colSpan={9} style={{ padding: '18px 8px', color: '#7c8ba1', textAlign: 'center' }}>当前策略暂无命中（快照约 60 秒刷新，可稍后重试或换策略）</td></tr>
             )}
             {!rows.length && !loading && error && (
               <tr><td colSpan={9} style={{ padding: '18px 8px', color: '#f87171', textAlign: 'center' }}>扫描未能完成——见上方错误提示。这不是「没有命中」，而是数据没取到。</td></tr>
@@ -238,7 +238,7 @@ export default function ScreenerPage() {
         </table>
       </div>
 
-      <div style={{ marginTop: 16, fontSize: 12, color: '#475569', lineHeight: 1.8 }}>
+      <div style={{ marginTop: 16, fontSize: 12, color: '#7c8ba1', lineHeight: 1.8 }}>
         ⚠️ 免责声明：选股结果由程序基于公开行情快照按固定规则筛选，属学术研究演示，不构成任何投资建议；快照数据有延迟，筛选口径不含历史K线验证，据此操作、风险自负。
       </div>
       </div>

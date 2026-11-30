@@ -1,8 +1,32 @@
 :root {
+  /* ── 语义色（CSS 镜像）──────────────────────────────────────────
+     值必须与 src/lib/theme.ts 的 theme.color 逐项一致；
+     由 test/theme-css-tokens.test.cjs 守门，任何一侧改动而另一侧未跟 → 变红。
+     页面内联样式仍直接取 theme.color，这里只服务全局 CSS 与工具类。 */
+  --dsh-bg: #080b12;
+  --dsh-bg-raised: #131b2e;
+  --dsh-bg-sunken: #0d1322;
+  --dsh-border: #263349;
+  --dsh-border-strong: #3b4a63;
+  --dsh-text: #eef2f8;
+  --dsh-text-muted: #a5b4cb;
+  --dsh-text-faint: #7c8ba1;
+  --dsh-primary: #60a5fa;
+  --dsh-primary-deep: #2563eb;
+  --dsh-up: #ef4444;
+  --dsh-down: #22c55e;
+  --dsh-warn: #f59e0b;
+  --dsh-accent: #22d3ee;
+  --dsh-magenta: #e879f9;
+
+  /* 中英混排：显式列出中文字体，避免拉丁字体先命中后中文回退到不一致的默认字 */
   font-family:
     system-ui,
     -apple-system,
     'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    'Noto Sans SC',
     Roboto,
     sans-serif;
   line-height: 1.5;
@@ -31,8 +55,8 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: #0a0e17;
-  color: #e2e8f0;
+  background: var(--dsh-bg);
+  color: var(--dsh-text);
 }
 
 #root {
@@ -46,6 +70,76 @@ button {
 input,
 button {
   font-family: inherit;
+}
+
+/* 键盘焦点环：任何可聚焦元素在键盘导航时都必须可见。
+   - 输入框/文本域/下拉框已有全局样式（Backdrop 内嵌的 input:focus 亮边 + 光晕），
+     这里排除，避免叠加出双环；
+   - !important 用于压过组件内联样式里的 outline:'none'（内联样式优先级高于本表）。 */
+:focus-visible:not(input):not(textarea):not(select) {
+  outline: 2px solid var(--dsh-primary) !important;
+  outline-offset: 2px;
+}
+
+/* 用户在系统层要求"减少动效"时，停掉全部装饰性动画与过渡
+   （背景极光、流光线、骨架屏、悬浮位移动画）。纯装饰，停掉不丢信息。 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 弹窗打开时给 <body> 加此类，锁定背景滚动（关闭时移除）。
+   html 上的 scrollbar-gutter: stable 保证滚动条消失后版面不横移。 */
+.dsh-scroll-lock {
+  overflow: hidden;
+}
+
+/* ── 响应式工具类 ────────────────────────────────────────────────
+   grid 子项的默认 min-width 是 auto：内部的宽表格 / 不换行长文本会把列撑宽、
+   把整页顶出视口——这是窄屏横向滚动的常见根因。两侧都用 minmax(0,·) 封死这条路，
+   再让子项自己决定在哪一层横向滚动（见 .dsh-table-wrap）。 */
+.dsh-split {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.dsh-split-even {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 980px) {
+  .dsh-split,
+  .dsh-split-even {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 宽表格：在容器内横向滚动，而不是把页面撑宽 */
+.dsh-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 可选项行（联想下拉等）：悬停与键盘高亮由 CSS 负责，组件不再手写 DOM 的 backgroundColor */
+.dsh-option {
+  cursor: pointer;
+}
+
+.dsh-option:hover {
+  background-color: var(--dsh-bg-sunken);
+}
+
+.dsh-option[aria-selected='true'] {
+  background-color: var(--dsh-border-strong);
 }
 
 /* 搜索按钮加载旋转动画 */
@@ -70,7 +164,7 @@ button {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0e17;
+  background: var(--dsh-bg);
 }
 
 ::-webkit-scrollbar-thumb {

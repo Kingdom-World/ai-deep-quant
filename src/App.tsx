@@ -60,7 +60,7 @@ function Splash() {
       }}
     >
       <BrandMark size={56} radius={13} shadow="0 0 34px rgba(56,189,248,0.35)" />
-      <div style={{ fontSize: 14, letterSpacing: 4, color: '#64748b' }}>正在进入 AI 深度量化…</div>
+      <div style={{ fontSize: 14, letterSpacing: 4, color: '#7c8ba1' }}>正在进入 AI 深度量化…</div>
     </div>
   );
 }

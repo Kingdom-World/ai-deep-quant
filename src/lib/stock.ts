@@ -340,7 +340,7 @@ export const shortDate = (d: string) => d.slice(5);
 
 /** 涨跌幅着色 */
 export const pctColor = (value: number | null) => {
-  if (value === null) return '#64748b';
+  if (value === null) return '#7c8ba1';
   return value >= 0 ? UP_COLOR : DOWN_COLOR;
 };
 
@@ -614,7 +614,7 @@ export interface PotentialReport {
 function ratingOf(total: number): { rating: string; color: string } {
   if (total >= 80) return { rating: '强烈关注', color: '#ef4444' };
   if (total >= 65) return { rating: '关注', color: '#f59e0b' };
-  if (total >= 45) return { rating: '中性', color: '#94a3b8' };
+  if (total >= 45) return { rating: '中性', color: '#a5b4cb' };
   return { rating: '谨慎', color: '#22c55e' };
 }
 

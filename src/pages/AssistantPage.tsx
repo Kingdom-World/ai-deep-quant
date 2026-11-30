@@ -205,7 +205,7 @@ export default function AssistantPage() {
     <div
       style={{
                 ...theme.page,
-        color: '#e2e8f0',
+        color: '#eef2f8',
         fontFamily: 'system-ui, -apple-system, sans-serif',
         display: 'flex',
         flexDirection: 'column',
@@ -280,7 +280,7 @@ export default function AssistantPage() {
                   {m.reasoning && (
                     <details style={{ marginBottom: 8, backgroundColor: 'rgba(13,19,34,0.6)', border: '1px solid #1e293b', borderRadius: 8, padding: '6px 10px' }}>
                       <summary style={{ fontSize: 11, color: '#93c5fd', cursor: 'pointer' }}>🧠 查看模型思考链</summary>
-                      <div style={{ fontSize: 12, color: '#94a3b8', whiteSpace: 'pre-wrap', lineHeight: 1.7, marginTop: 6 }}>{m.reasoning}</div>
+                      <div style={{ fontSize: 12, color: '#a5b4cb', whiteSpace: 'pre-wrap', lineHeight: 1.7, marginTop: 6 }}>{m.reasoning}</div>
                     </details>
                   )}
                   {renderMdLite(m.text)}
@@ -306,7 +306,7 @@ export default function AssistantPage() {
                 </div>
                 {i > 0 && m.question && (
                   <div style={{ display: 'flex', gap: 10, marginTop: 4, marginLeft: 34, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 10, color: '#475569' }}>有帮助吗？</span>
+                    <span style={{ fontSize: 10, color: '#7c8ba1' }}>有帮助吗？</span>
                     {(['up', 'down'] as const).map((r) => (
                       <button
                         key={r}
@@ -320,7 +320,7 @@ export default function AssistantPage() {
                         }}
                         style={{
                           fontSize: 11,
-                          color: fbDone[i] === r ? '#60a5fa' : '#64748b',
+                          color: fbDone[i] === r ? '#60a5fa' : '#7c8ba1',
                           backgroundColor: 'transparent',
                           border: 'none',
                           cursor: fbDone[i] ? 'default' : 'pointer',
@@ -334,7 +334,7 @@ export default function AssistantPage() {
                         navigator.clipboard.writeText(m.text).catch(() => {});
                         setCopiedIdx(i);
                       }}
-                      style={{ fontSize: 11, color: copiedIdx === i ? '#4ade80' : '#64748b', backgroundColor: 'transparent', border: 'none', cursor: 'pointer' }}
+                      style={{ fontSize: 11, color: copiedIdx === i ? '#4ade80' : '#7c8ba1', backgroundColor: 'transparent', border: 'none', cursor: 'pointer' }}
                     >
                       {copiedIdx === i ? '✓ 已复制' : '📋 复制'}
                     </button>
@@ -370,18 +370,18 @@ export default function AssistantPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 0' }}>
           <button
             onClick={clearChat}
-            style={{ fontSize: 11, color: '#64748b', backgroundColor: 'transparent', border: '1px solid #334155', borderRadius: 8, padding: '4px 12px', cursor: 'pointer' }}
+            style={{ fontSize: 11, color: '#7c8ba1', backgroundColor: 'transparent', border: '1px solid #334155', borderRadius: 8, padding: '4px 12px', cursor: 'pointer' }}
           >
             🗑️ 清空对话
           </button>
-          <span style={{ fontSize: 10.5, color: '#475569' }}>对话在本次访问内保留（切页/刷新不丢）</span>
+          <span style={{ fontSize: 10.5, color: '#7c8ba1' }}>对话在本次访问内保留（切页/刷新不丢）</span>
         </div>
 
         {/* 学习统计 + 教学（仅管理员可见） */}
         {me?.isAdmin && (
         <div style={{ marginTop: 6 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 0', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 11, color: '#475569' }}>
+          <span style={{ fontSize: 11, color: '#7c8ba1' }}>
             🧠 已学习 {aiStats?.knowledge ?? 0} 条知识 · 优化 {aiStats?.trainCount ?? 0} 轮
             {aiStats?.lastNightly ? ` · 上次优化 ${fmtDate(aiStats.lastNightly.at)}` : ''}
             {aiStats?.pendingQuestions ? ` · 待学习 ${aiStats.pendingQuestions} 问` : ''}
@@ -400,13 +400,13 @@ export default function AssistantPage() {
               value={teachQ}
               onChange={(e) => setTeachQ(e.target.value)}
               placeholder="问法（例：什么是五因子评分）"
-              style={{ flex: '1 1 200px', padding: '8px 12px', fontSize: '12px', color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
+              style={{ flex: '1 1 200px', padding: '8px 12px', fontSize: '12px', color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
             />
             <input
               value={teachA}
               onChange={(e) => setTeachA(e.target.value)}
               placeholder="答案（我以后就照这个回答，不构成投资建议）"
-              style={{ flex: '1 1 280px', padding: '8px 12px', fontSize: '12px', color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
+              style={{ flex: '1 1 280px', padding: '8px 12px', fontSize: '12px', color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
             />
             <button
               onClick={doTeach}
@@ -429,7 +429,7 @@ export default function AssistantPage() {
               style={{
                 padding: '6px 14px',
                 fontSize: '12px',
-                color: '#94a3b8',
+                color: '#a5b4cb',
                 backgroundColor: '#111827',
                 border: '1px solid #334155',
                 borderRadius: '999px',
@@ -461,7 +461,7 @@ export default function AssistantPage() {
               flex: 1,
               padding: '12px 16px',
               fontSize: '14px',
-              color: '#e2e8f0',
+              color: '#eef2f8',
               backgroundColor: '#111827',
               border: '1px solid #334155',
               borderRadius: '10px',
@@ -487,7 +487,7 @@ export default function AssistantPage() {
         </div>
       </main>
 
-      <p style={{ textAlign: 'center', color: '#475569', fontSize: '12px', paddingBottom: '16px' }}>
+      <p style={{ textAlign: 'center', color: '#7c8ba1', fontSize: '12px', paddingBottom: '16px' }}>
         AI 助手由本地规则引擎与云端大模型协同驱动，提问内容可能发送至第三方 AI 服务处理，请勿输入个人敏感信息；解读基于真实行情量化指标，仅供参考，不构成投资建议
       </p>
     </div>

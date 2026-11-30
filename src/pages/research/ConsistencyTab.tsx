@@ -55,7 +55,7 @@ function RiskAndReconcile() {
       </div>
       {!acc ? (
         // 空态强化（红队建议）：明确说清"为什么是空的"与"怎么让它不空"
-        <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.8 }}>
+        <div style={{ fontSize: 12, color: '#7c8ba1', lineHeight: 1.8 }}>
           未登录或后端服务未启动——这里会显示模拟盘的熔断状态、当前回撤与账实对账结果。
           <br />
           登录后刷新即可；数据来自模拟盘账户，需先在「模拟交易」页初始化账户。
@@ -81,7 +81,7 @@ function RiskAndReconcile() {
             </div>
           )}
           <div style={{ marginTop: 12, fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ color: '#64748b' }}>账实对账（{rec ? new Date(rec.checkedAt).toLocaleTimeString('zh-CN') : '—'}）：</span>
+            <span style={{ color: '#7c8ba1' }}>账实对账（{rec ? new Date(rec.checkedAt).toLocaleTimeString('zh-CN') : '—'}）：</span>
             {rec ? (
               rec.ok ? (
                 <span style={{ color: '#22c55e' }}>✓ 账实一致</span>
@@ -89,7 +89,7 @@ function RiskAndReconcile() {
                 <span style={{ color: '#ef4444' }}>✗ {rec.issues.length} 项不符：{rec.issues.slice(0, 3).join('；')}</span>
               )
             ) : (
-              <span style={{ color: '#64748b' }}>加载中…</span>
+              <span style={{ color: '#7c8ba1' }}>加载中…</span>
             )}
             <button onClick={load} style={{ ...btnGhost, padding: '3px 10px', fontSize: 11 }}>刷新</button>
           </div>
@@ -142,14 +142,14 @@ function ConsistencyPanel() {
       </div>
       {err && <div style={{ fontSize: 12, color: '#ef4444' }}>✗ {err}</div>}
       {data && data.strategies.length === 0 && (
-        <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.8 }}>
+        <div style={{ fontSize: 12, color: '#7c8ba1', lineHeight: 1.8 }}>
           还没有运行中的策略——到「模拟交易」页启动一个自动策略，产生成交后这里会出现三指标对比。
         </div>
       )}
       {data?.strategies.map((s: ConsistencyEntry) => (
         <div key={s.strategyId} style={{ marginTop: 12, padding: '12px 14px', backgroundColor: 'rgba(13,19,34,0.6)', borderRadius: 10, border: '1px solid rgba(51,65,85,0.6)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#e2e8f0' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#eef2f8' }}>
               {s.symbol} · {s.type} {s.status !== 'running' ? `（${s.status}）` : ''}
             </span>
             {s.decay && (
@@ -169,17 +169,17 @@ function ConsistencyPanel() {
                 <Metric name="费率差(pp)" value={s.deltas.feeRateDiffPct} />
               </>
             ) : (
-              <Metric name="回测对比" value={s.backtest.skipped ? '无对应口径' : '数据不足'} color="#64748b" />
+              <Metric name="回测对比" value={s.backtest.skipped ? '无对应口径' : '数据不足'} color="#7c8ba1" />
             )}
           </div>
-          <div style={{ marginTop: 8, fontSize: 11, color: '#64748b' }}>
+          <div style={{ marginTop: 8, fontSize: 11, color: '#7c8ba1' }}>
             成本归因：净已实现 ¥{s.costAttribution.netRealized.toLocaleString('zh-CN')} = 价差毛盈亏 ¥{s.costAttribution.grossPricePnl.toLocaleString('zh-CN')} − 成本 ¥{s.costAttribution.costs.toLocaleString('zh-CN')}
             {s.paper.winRate !== null && ` · 胜率 ${s.paper.winRate}%`}
           </div>
         </div>
       ))}
       {data && data.strategyCount > 0 && (
-        <div style={{ marginTop: 10, fontSize: 11, color: '#475569' }}>
+        <div style={{ marginTop: 10, fontSize: 11, color: '#7c8ba1' }}>
           生成于 {new Date(data.generatedAt).toLocaleString('zh-CN')} · 衰减信号 {data.decayCount} 个 · 每日自检同时落盘 reports/consistency-latest.json
         </div>
       )}

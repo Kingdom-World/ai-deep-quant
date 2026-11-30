@@ -39,7 +39,7 @@ export class ErrorBoundary extends Component<Props, State> {
           style={{
             minHeight: '100vh',
             backgroundColor: '#0a0e17',
-            color: '#e2e8f0',
+            color: '#eef2f8',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -49,7 +49,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div style={{ padding: '40px', textAlign: 'center', maxWidth: '520px' }}>
             <div style={{ fontSize: '40px', marginBottom: '12px' }}>⚠️</div>
             <h2 style={{ color: '#f87171', margin: '0 0 12px' }}>页面出现异常</h2>
-            <p style={{ color: '#94a3b8', margin: '0 0 20px', fontSize: '14px' }}>
+            <p style={{ color: '#a5b4cb', margin: '0 0 20px', fontSize: '14px' }}>
               {this.state.message || '渲染过程中发生错误'}
             </p>
             <button

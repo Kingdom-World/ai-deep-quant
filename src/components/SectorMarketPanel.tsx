@@ -64,7 +64,7 @@ export default function SectorMarketPanel() {
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
       // 🔴 刻度值已是「亿」（series 里 mainNet/1e8 换算过）——旧 formatter 再除 1e8 把所有刻度算成 0
       //    （GUI 检查 P3#7：X 轴六个刻度全显示「0亿」）
-      xAxis: { type: 'value', axisLabel: { color: '#475569', fontSize: 10, formatter: (v: number) => v + '亿' }, splitLine: { lineStyle: { color: '#1e293b' } } },
+      xAxis: { type: 'value', axisLabel: { color: '#7c8ba1', fontSize: 10, formatter: (v: number) => v + '亿' }, splitLine: { lineStyle: { color: '#1e293b' } } },
       yAxis: {
         type: 'category',
         data: rows.map((r) => r.name),
@@ -83,7 +83,7 @@ export default function SectorMarketPanel() {
           label: {
             show: true,
             position: 'right',
-            color: '#94a3b8',
+            color: '#a5b4cb',
             fontSize: 10,
             formatter: (p: any) => (p.value >= 0 ? '+' : '') + p.value + ' 亿',
           },
@@ -115,7 +115,7 @@ export default function SectorMarketPanel() {
               padding: '6px 16px',
               fontSize: '13px',
               fontWeight: tab === t.key ? 700 : 500,
-              color: tab === t.key ? '#fff' : '#94a3b8',
+              color: tab === t.key ? '#fff' : '#a5b4cb',
               backgroundColor: tab === t.key ? '#2563eb' : '#1e293b',
               border: 'none',
               borderRadius: 8,
@@ -130,12 +130,12 @@ export default function SectorMarketPanel() {
       {err ? (
         <div style={{ ...theme.card, color: '#f87171', fontSize: 13 }}>板块数据源暂时不可用，稍后自动恢复。</div>
       ) : !flow ? (
-        <div style={{ ...theme.card, color: '#64748b', fontSize: 13, marginBottom: 14 }}>板块数据加载中…</div>
+        <div style={{ ...theme.card, color: '#7c8ba1', fontSize: 13, marginBottom: 14 }}>板块数据加载中…</div>
       ) : (
         <>
           {/* 主力净流入条形图 */}
           <div style={{ ...theme.glass, borderRadius: 14, padding: '12px 8px 6px 8px', marginBottom: 14 }}>
-            <div style={{ fontSize: 12, color: '#94a3b8', padding: '0 10px 4px' }}>
+            <div style={{ fontSize: 12, color: '#a5b4cb', padding: '0 10px 4px' }}>
               主力净流入排行 · 单位：亿元 · 更新 {String(flow.updatedAt).slice(11, 19)}
               <span style={{ color: '#ef4444' }}> ■净流入</span>
               <span style={{ color: '#22c55e', marginLeft: 8 }}>■净流出</span>
@@ -146,7 +146,7 @@ export default function SectorMarketPanel() {
           {/* 涨跌幅排行（异动感知） */}
           {(flow.gainers ?? flow.losers) && (
             <div style={{ ...theme.glass, borderRadius: 14, padding: '12px 14px', marginBottom: 14 }}>
-              <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 8 }}>
+              <div style={{ fontSize: 12, color: '#a5b4cb', marginBottom: 8 }}>
                 涨跌幅排行 · 更新 {String(flow.updatedAt).slice(11, 19)}
                 {flow.__stale ? '（数据源恢复中，展示最近有效数据）' : ''}
               </div>
@@ -186,7 +186,7 @@ export default function SectorMarketPanel() {
                     </span>
                   </div>
                   {c.spark?.p?.length > 1 && <div style={{ margin: '8px 0 4px' }}><Sparkline p={c.spark.p} /></div>}
-                  <div style={{ fontSize: 11.5, color: '#64748b' }}>
+                  <div style={{ fontSize: 11.5, color: '#7c8ba1' }}>
                     领涨：<span style={{ color: '#cbd5e1' }}>{c.leader}</span>
                     {c.leaderPct != null && <span style={{ color: (c.leaderPct ?? 0) >= 0 ? '#ef4444' : '#22c55e' }}> +{c.leaderPct.toFixed(1)}%</span>}
                     {c.mainNet != null && <span style={{ float: 'right' }}>主力 {c.mainNet >= 0 ? '+' : ''}{(c.mainNet / 1e8).toFixed(1)} 亿</span>}

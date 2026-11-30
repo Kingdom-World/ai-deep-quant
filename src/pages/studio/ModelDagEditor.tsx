@@ -40,7 +40,7 @@ const GAP_Y = 8;
 const COL_GAP = 54;
 
 const KIND_COLOR = {
-  data: '#94a3b8',
+  data: '#a5b4cb',
   factor: '#60a5fa',
   transform: '#a78bfa',
   filter: '#f59e0b',

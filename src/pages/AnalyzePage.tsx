@@ -118,13 +118,13 @@ export default function AnalyzePage() {
       tooltip: {},
       legend: {
         data: ['因子评分'],
-        textStyle: { color: '#94a3b8' },
+        textStyle: { color: '#a5b4cb' },
         top: 0,
       },
       radar: {
         indicator: FACTOR_ORDER.map((name) => ({ name, max: maxes[name] ?? 30 })),
         radius: '65%',
-        axisName: { color: '#94a3b8', fontSize: 12 },
+        axisName: { color: '#a5b4cb', fontSize: 12 },
         splitLine: { lineStyle: { color: '#1e293b' } },
         splitArea: { areaStyle: { color: ['#0d1322', '#111827'] } },
         axisLine: { lineStyle: { color: '#334155' } },
@@ -160,7 +160,7 @@ export default function AnalyzePage() {
     <div
       style={{
                 ...theme.page,
-        color: '#e2e8f0',
+        color: '#eef2f8',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
@@ -178,7 +178,7 @@ export default function AnalyzePage() {
             outline: 'none',
             background: '#111827',
             fontSize: '13px',
-            color: '#e2e8f0',
+            color: '#eef2f8',
             width: '220px',
             padding: '8px 12px',
             borderRadius: '8px',
@@ -202,18 +202,18 @@ export default function AnalyzePage() {
         </button>
       </div>
 
-      <main style={{ padding: '28px 24px 48px' }}>
+      <main style={theme.pageWrap}>
         <h1 style={{ fontSize: '26px', fontWeight: '700', margin: '0 0 8px', color: '#f8fafc' }}>
           🧮 五因子量化评分模型
         </h1>
-        <p style={{ fontSize: '14px', color: '#94a3b8', margin: '0 0 24px', lineHeight: 1.7 }}>
+        <p style={{ fontSize: '14px', color: '#a5b4cb', margin: '0 0 24px', lineHeight: 1.7 }}>
           输入股票代码（A股 / 港股 / 美股，以实际数据覆盖为准），系统基于{' '}
-          <b style={{ color: '#e2e8f0' }}>趋势(30) · 动量(25) · 量能(15) · 波动(15) · 位置(15)</b>{' '}
+          <b style={{ color: '#eef2f8' }}>趋势(30) · 动量(25) · 量能(15) · 波动(15) · 位置(15)</b>{' '}
           五因子模型进行量化打分，满分 100，并给出综合评级与因子拆解。
         </p>
 
         {loading && (
-          <div style={{ textAlign: 'center', color: '#94a3b8', padding: '60px 0' }}>
+          <div style={{ textAlign: 'center', color: '#a5b4cb', padding: '60px 0' }}>
             <div style={{ fontSize: '28px', marginBottom: '12px' }}>
               <span className="dsh-spin">⏳</span>
             </div>
@@ -260,7 +260,7 @@ export default function AnalyzePage() {
                     style={{
                       marginLeft: '10px',
                       fontSize: '12px',
-                      color: '#64748b',
+                      color: '#7c8ba1',
                       backgroundColor: '#1e293b',
                       padding: '2px 10px',
                       borderRadius: '999px',
@@ -269,7 +269,7 @@ export default function AnalyzePage() {
                     {marketLabel(quoteInfo.market)}
                   </span>
                 </div>
-                <div style={{ fontSize: '14px', color: '#94a3b8', marginTop: '6px' }}>
+                <div style={{ fontSize: '14px', color: '#a5b4cb', marginTop: '6px' }}>
                   最新价 {CURRENCY}
                   {quoteInfo.price.toFixed(2)} ·{' '}
                   <span
@@ -290,7 +290,7 @@ export default function AnalyzePage() {
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '13px', color: '#64748b' }}>综合评分</div>
+                <div style={{ fontSize: '13px', color: '#7c8ba1' }}>综合评分</div>
                 <div
                   style={{
                     fontSize: '42px',
@@ -300,7 +300,7 @@ export default function AnalyzePage() {
                   }}
                 >
                   {report.total}
-                  <span style={{ fontSize: '16px', color: '#64748b', fontWeight: 500 }}>/100</span>
+                  <span style={{ fontSize: '16px', color: '#7c8ba1', fontWeight: 500 }}>/100</span>
                 </div>
                 <div
                   style={{
@@ -372,9 +372,9 @@ export default function AnalyzePage() {
                           alignItems: 'center',
                         }}
                       >
-                        <span style={{ fontSize: '14px', fontWeight: '600', color: '#e2e8f0' }}>
+                        <span style={{ fontSize: '14px', fontWeight: '600', color: '#eef2f8' }}>
                           {f.name}
-                          <span style={{ fontSize: '11px', color: '#64748b', marginLeft: '6px' }}>
+                          <span style={{ fontSize: '11px', color: '#7c8ba1', marginLeft: '6px' }}>
                             / {f.max}分
                           </span>
                         </span>
@@ -404,7 +404,7 @@ export default function AnalyzePage() {
                       <div
                         style={{
                           fontSize: '12px',
-                          color: '#94a3b8',
+                          color: '#a5b4cb',
                           marginTop: '8px',
                           lineHeight: 1.6,
                         }}
@@ -425,13 +425,13 @@ export default function AnalyzePage() {
                 borderRadius: '12px',
                 border: '1px solid #1e293b',
                 fontSize: '13px',
-                color: '#94a3b8',
+                color: '#a5b4cb',
                 lineHeight: 1.8,
               }}
             >
-              📋 <b style={{ color: '#e2e8f0' }}>分析摘要：</b>
+              📋 <b style={{ color: '#eef2f8' }}>分析摘要：</b>
               {report.summary}
-              <div style={{ marginTop: '6px', color: '#475569', fontSize: '12px' }}>
+              <div style={{ marginTop: '6px', color: '#7c8ba1', fontSize: '12px' }}>
                 * 本评分基于历史行情数据与多因子模型计算，仅供学习参考，不构成投资建议。
               </div>
             </div>

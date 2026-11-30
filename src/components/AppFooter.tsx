@@ -13,7 +13,7 @@ export default function AppFooter() {
       style={{
         textAlign: 'center',
         fontSize: '12px',
-        color: '#94a3b8',
+        color: '#a5b4cb',
         borderTop: '1px solid #1e293b',
         padding: '16px 24px 24px',
         marginTop: '24px',
@@ -21,15 +21,15 @@ export default function AppFooter() {
       }}
     >
       <p style={{ margin: '0 0 6px' }}>
-        ⚠️ 本平台为<b style={{ color: '#e2e8f0' }}>学生学术研究演示</b>，数据来源于公开财经网站（新浪/腾讯/东方财富），
-        <b style={{ color: '#e2e8f0' }}>不构成任何投资建议</b>，亦不涉及荐股、预测及实盘交易。AI 生成内容仅供学习研究。
+        ⚠️ 本平台为<b style={{ color: '#eef2f8' }}>学生学术研究演示</b>，数据来源于公开财经网站（新浪/腾讯/东方财富），
+        <b style={{ color: '#eef2f8' }}>不构成任何投资建议</b>，亦不涉及荐股、预测及实盘交易。AI 生成内容仅供学习研究。
       </p>
       <p style={{ margin: '0 0 6px' }}>
         <Link to="/legal" style={{ color: '#60a5fa', textDecoration: 'none' }}>
           📜 完整免责声明 · 风险提示 · 隐私与数据来源 →
         </Link>
       </p>
-      <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>© 2026 AI深度量化 · 仅供学习参考</p>
+      <p style={{ margin: 0, fontSize: '11px', color: '#7c8ba1' }}>© 2026 AI深度量化 · 仅供学习参考</p>
     </footer>
   );
 }

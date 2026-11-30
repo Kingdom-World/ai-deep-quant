@@ -23,7 +23,7 @@ import { FreshnessNotice } from './shared';
 const VERDICT_STYLE: Record<FactorVerdict, { bg: string; fg: string }> = {
   稳健: { bg: 'rgba(56,189,248,0.16)', fg: '#38bdf8' },
   边缘: { bg: 'rgba(245,158,11,0.16)', fg: '#f59e0b' },
-  不稳定: { bg: 'rgba(148,163,184,0.16)', fg: '#94a3b8' },
+  不稳定: { bg: 'rgba(148,163,184,0.16)', fg: '#a5b4cb' },
 };
 
 /** A 股习惯：正为红、负为绿 */

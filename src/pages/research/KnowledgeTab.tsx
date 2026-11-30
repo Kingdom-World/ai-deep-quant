@@ -174,7 +174,7 @@ export default function KnowledgeTab() {
         <div style={sectionTitle}>知识库 · 每条结论都能追到出处</div>
         <div style={sectionSub}>
           口径出处、术语定义、方法论短文。搜索支持多词（空格分隔，需同时命中）；
-          留空则浏览全部条目。{statLine && <span style={{ color: '#475569' }}>　{statLine}</span>}
+          留空则浏览全部条目。{statLine && <span style={{ color: '#7c8ba1' }}>　{statLine}</span>}
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -194,13 +194,13 @@ export default function KnowledgeTab() {
                另把 draft 作为淡显后缀：既点得出来，也把待办量摆在明面上，
                而不是让"数字偏大"或"完全看不见草稿"二选一。 */}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <CatChip active={category === ''} onClick={() => setCategory('')} color="#94a3b8" label="全部" count={stats?.published} />
+          <CatChip active={category === ''} onClick={() => setCategory('')} color="#a5b4cb" label="全部" count={stats?.published} />
           {cats.map((c) => (
             <CatChip
               key={c.key}
               active={category === c.key}
               onClick={() => setCategory(c.key)}
-              color={CATEGORY_COLOR[c.key] || '#94a3b8'}
+              color={CATEGORY_COLOR[c.key] || '#a5b4cb'}
               label={c.label}
               count={c.count}
               draft={c.draft}
@@ -233,10 +233,10 @@ export default function KnowledgeTab() {
         </div>
       )}
 
-      {loading && !items.length && <div style={{ ...card, color: '#64748b', fontSize: 12 }}>加载中…</div>}
+      {loading && !items.length && <div style={{ ...card, color: '#7c8ba1', fontSize: 12 }}>加载中…</div>}
 
       {!loading && !err && !items.length && (
-        <div style={{ ...card, color: '#64748b', fontSize: 12, lineHeight: 1.8 }}>
+        <div style={{ ...card, color: '#7c8ba1', fontSize: 12, lineHeight: 1.8 }}>
           没有匹配的条目。
           <br />
           建议：换个关键词，或点「全部」浏览 {stats?.total ?? 0} 条现有条目；也可以清空搜索框直接浏览。
@@ -257,7 +257,7 @@ export default function KnowledgeTab() {
       ))}
 
       {items.length > 0 && (
-        <div style={{ fontSize: 11, color: '#475569', textAlign: 'center', padding: '4px 0 12px' }}>
+        <div style={{ fontSize: 11, color: '#7c8ba1', textAlign: 'center', padding: '4px 0 12px' }}>
           显示 {items.length} / {total} 条{category ? ` · 已过滤「${cats.find((c) => c.key === category)?.label || category}」` : ''}
         </div>
       )}
@@ -274,7 +274,7 @@ function CatChip({ active, onClick, label, count, color, draft }: { active: bool
         fontSize: 12,
         borderRadius: 999,
         cursor: 'pointer',
-        color: active ? '#0b1220' : '#94a3b8',
+        color: active ? '#0b1220' : '#a5b4cb',
         backgroundColor: active ? color : 'transparent',
         border: `1px solid ${active ? color : '#334155'}`,
         fontWeight: active ? 700 : 400,
@@ -322,7 +322,7 @@ function EntryCard({
   onOpenRelated: (ids: string[]) => void;
   onOpenTeachingModel?: (templateKey: string, title: string) => void;
 }) {
-  const color = CATEGORY_COLOR[entry.category] || '#94a3b8';
+  const color = CATEGORY_COLOR[entry.category] || '#a5b4cb';
   // 展开态按**卡片自身 id** 读（与 openRelated 的写入键一致，2026-09-19 修正错位）
   const showRelated = !!expandedMap[entry.id];
   const rel = entry.related.map((id) => relatedMap[id]).filter(Boolean);
@@ -339,13 +339,13 @@ function EntryCard({
         </span>
         {/* 教学层徽标：让"这是 Learn 路径的一环"与"这是平台口径/文献"在视觉上分开 */}
         {entry.isTeachingLayer && LAYER_BADGE[entry.category] && (
-          <span style={{ fontSize: 10, color: '#94a3b8', border: '1px dashed #334155', borderRadius: 4, padding: '1px 6px' }}>
+          <span style={{ fontSize: 10, color: '#a5b4cb', border: '1px dashed #334155', borderRadius: 4, padding: '1px 6px' }}>
             教学层 · {LAYER_BADGE[entry.category]}
           </span>
         )}
         <span style={{ fontSize: 15, fontWeight: 800, color: '#f1f5f9' }}>{entry.title}</span>
         {entry.score > 0 && (
-          <span style={{ fontSize: 10, color: '#475569', marginLeft: 'auto' }}>
+          <span style={{ fontSize: 10, color: '#7c8ba1', marginLeft: 'auto' }}>
             命中：{entry.matched.join(' / ')}
           </span>
         )}
@@ -353,7 +353,7 @@ function EntryCard({
 
       {/* 摘要：结构化条目的导语（比正文更短、更像"一句话结论"） */}
       {entry.summary && (
-        <div style={{ fontSize: 13, color: '#e2e8f0', lineHeight: 1.85, fontWeight: 600, marginBottom: 10, paddingLeft: 9, borderLeft: `2px solid ${color}` }}>
+        <div style={{ fontSize: 13, color: '#eef2f8', lineHeight: 1.85, fontWeight: 600, marginBottom: 10, paddingLeft: 9, borderLeft: `2px solid ${color}` }}>
           {entry.summary}
         </div>
       )}
@@ -379,7 +379,7 @@ function EntryCard({
             wordBreak: 'break-word',
           }}
         >
-          <span style={{ color: '#475569', fontFamily: 'inherit', marginRight: 6 }}>公式</span>
+          <span style={{ color: '#7c8ba1', fontFamily: 'inherit', marginRight: 6 }}>公式</span>
           {entry.formula}
         </div>
       )}
@@ -429,7 +429,7 @@ function EntryCard({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: entry.teachingNote ? 6 : 0 }}>
-            <span style={{ color: entry.teachingModel ? '#4ade80' : '#94a3b8', fontWeight: 700 }}>
+            <span style={{ color: entry.teachingModel ? '#4ade80' : '#a5b4cb', fontWeight: 700 }}>
               {entry.teachingModel ? '教学模型' : '教学说明'}
             </span>
             {entry.teachingModel && (
@@ -471,7 +471,7 @@ function EntryCard({
           <span style={{ color: '#f59e0b', fontWeight: 700 }}>出处</span>
           <CitationBadge strength={entry.citationStrength} />
           {entry.sourceRefs?.some((r) => r.doi) && (
-            <span style={{ fontSize: 10, color: '#475569' }}>
+            <span style={{ fontSize: 10, color: '#7c8ba1' }}>
               {entry.sourceRefs.filter((r) => r.doi).length} 条含 DOI
             </span>
           )}
@@ -482,7 +482,7 @@ function EntryCard({
       {entry.tags.length > 0 && (
         <div style={{ marginTop: 10, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {entry.tags.map((t) => (
-            <span key={t} style={{ fontSize: 11, color: '#64748b', backgroundColor: 'rgba(30,41,59,0.7)', borderRadius: 4, padding: '1px 7px' }}>
+            <span key={t} style={{ fontSize: 11, color: '#7c8ba1', backgroundColor: 'rgba(30,41,59,0.7)', borderRadius: 4, padding: '1px 7px' }}>
               #{t}
             </span>
           ))}
@@ -500,16 +500,16 @@ function EntryCard({
           </button>
           {showRelated && (
             <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {rel.length === 0 && !relatedErr && <div style={{ fontSize: 11, color: '#475569' }}>关联条目加载中…</div>}
+              {rel.length === 0 && !relatedErr && <div style={{ fontSize: 11, color: '#7c8ba1' }}>关联条目加载中…</div>}
               {relatedErr && (
                 <div style={{ fontSize: 11, color: '#f87171', lineHeight: 1.7 }}>✗ {relatedErr}</div>
               )}
               {rel.map((r) => (
                 <div key={r.id} style={{ padding: '9px 12px', backgroundColor: 'rgba(13,19,34,0.6)', borderRadius: 8, border: '1px solid rgba(51,65,85,0.5)' }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: CATEGORY_COLOR[r.category] || '#94a3b8', marginBottom: 4 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: CATEGORY_COLOR[r.category] || '#a5b4cb', marginBottom: 4 }}>
                     {r.categoryLabel} · {r.title}
                   </div>
-                  <div style={{ fontSize: 11, color: '#94a3b8', lineHeight: 1.75 }}>{r.body.slice(0, 180)}{r.body.length > 180 ? '…' : ''}</div>
+                  <div style={{ fontSize: 11, color: '#a5b4cb', lineHeight: 1.75 }}>{r.body.slice(0, 180)}{r.body.length > 180 ? '…' : ''}</div>
                 </div>
               ))}
             </div>

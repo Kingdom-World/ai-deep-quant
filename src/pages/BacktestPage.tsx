@@ -90,33 +90,33 @@ export default function BacktestPage() {
         text: `收益曲线 · ${result.symbol} · ${result.range.start} ~ ${result.range.end}`,
         left: 'center',
         top: 0,
-        textStyle: { fontSize: 13, fontWeight: 600, color: '#e2e8f0' },
+        textStyle: { fontSize: 13, fontWeight: 600, color: '#eef2f8' },
       },
       tooltip: {
         trigger: 'axis',
         backgroundColor: 'rgba(13, 19, 34, 0.92)',
         borderColor: '#334155',
-        textStyle: { color: '#e2e8f0', fontSize: 12 },
+        textStyle: { color: '#eef2f8', fontSize: 12 },
         valueFormatter: (v: unknown) => `$${Number(v).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
       },
       legend: {
         data: ['策略收益', '买入持有基准'],
         top: 24,
         left: 'center',
-        textStyle: { color: '#94a3b8', fontSize: 11 },
+        textStyle: { color: '#a5b4cb', fontSize: 11 },
       },
       grid: { left: '4%', right: '3%', top: '16%', bottom: '8%', containLabel: true },
       xAxis: {
         type: 'category',
         data: dates,
         axisLine: { show: false },
-        axisLabel: { fontSize: 10, color: '#64748b', interval: 'auto', hideOverlap: true },
+        axisLabel: { fontSize: 10, color: '#7c8ba1', interval: 'auto', hideOverlap: true },
       },
       yAxis: {
         type: 'value',
         scale: true,
         axisLine: { show: false },
-        axisLabel: { fontSize: 10, color: '#64748b', formatter: (v: number) => `$${(v / 1000).toFixed(0)}k` },
+        axisLabel: { fontSize: 10, color: '#7c8ba1', formatter: (v: number) => `$${(v / 1000).toFixed(0)}k` },
         splitLine: { lineStyle: { color: '#1e293b', type: 'dashed' } },
       },
       dataZoom: [
@@ -129,7 +129,7 @@ export default function BacktestPage() {
           borderColor: '#1e293b',
           fillerColor: 'rgba(59, 130, 246, 0.18)',
           handleStyle: { color: '#3b82f6' },
-          textStyle: { color: '#64748b', fontSize: 8 },
+          textStyle: { color: '#7c8ba1', fontSize: 8 },
           showDetail: false,
         },
       ],
@@ -149,7 +149,7 @@ export default function BacktestPage() {
           data: result.benchmark.map((e) => e.value),
           showSymbol: false,
           smooth: true,
-          lineStyle: { width: 1.1, color: '#64748b', type: 'dashed' },
+          lineStyle: { width: 1.1, color: '#7c8ba1', type: 'dashed' },
         },
         ...(result.benchmark300 && result.benchmark300.length > 5
           ? [{
@@ -215,7 +215,7 @@ export default function BacktestPage() {
         border: '1px solid #1e293b',
       }}
     >
-      <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '500' }}>{label}</div>
+      <div style={{ fontSize: '12px', color: '#7c8ba1', fontWeight: '500' }}>{label}</div>
       <div style={{ fontSize: '19px', fontWeight: '700', color, marginTop: '4px' }}>{value}</div>
     </div>
   );
@@ -224,13 +224,13 @@ export default function BacktestPage() {
     <div
       style={{
                 ...theme.page,
-        color: '#e2e8f0',
+        color: '#eef2f8',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
       {/* 顶部导航（全站统一） */}
 
-      <main style={{ padding: '28px 20px 48px' }}>
+      <main style={theme.pageWrap}>
         {/* 参数面板 */}
         <section
           style={{
@@ -245,7 +245,7 @@ export default function BacktestPage() {
             ⚙️ 回测参数
           </h2>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#94a3b8' }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#a5b4cb' }}>
               股票代码（{marketLabel(market)}）
               <input
                 value={symbol}
@@ -257,7 +257,7 @@ export default function BacktestPage() {
                 style={inputStyle}
               />
             </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#94a3b8' }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#a5b4cb' }}>
               策略
               <select
                 value={strategy}
@@ -273,7 +273,7 @@ export default function BacktestPage() {
             </label>
             {strategy === 'ma' && (
               <>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#94a3b8' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#a5b4cb' }}>
                   快线周期
                   <input
                     type="number"
@@ -284,7 +284,7 @@ export default function BacktestPage() {
                     style={{ ...inputStyle, width: '80px' }}
                   />
                 </label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#94a3b8' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#a5b4cb' }}>
                   慢线周期
                   <input
                     type="number"
@@ -297,7 +297,7 @@ export default function BacktestPage() {
                 </label>
               </>
             )}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#94a3b8' }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#a5b4cb' }}>
               初始资金 ($)
               <input
                 type="number"
@@ -308,7 +308,7 @@ export default function BacktestPage() {
                 style={{ ...inputStyle, width: '120px' }}
               />
             </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#94a3b8' }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#a5b4cb' }}>
               历史根数
               <select
                 value={count}
@@ -321,7 +321,7 @@ export default function BacktestPage() {
                 <option value={2000}>2000</option>
               </select>
             </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#94a3b8' }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px', color: '#a5b4cb' }}>
               滑点 (slippage，小数口径 0–0.05 = 0–5%)
               <input
                 type="number"
@@ -350,7 +350,7 @@ export default function BacktestPage() {
               {loading ? '⏳ 回测中...' : '🚀 开始回测'}
             </button>
           </div>
-          <p style={{ fontSize: '12px', color: '#475569', margin: '12px 0 0' }}>
+          <p style={{ fontSize: '12px', color: '#7c8ba1', margin: '12px 0 0' }}>
             {/* ⚠️ 2026-10-23：原写「含 0.1% 双边手续费」——那是**已废弃**的平坦费率口径，
                 现行费率是 fees.cjs 的分项费率（佣金万2.5 保底5元 + 卖出印花税万5 + 过户费万0.1 双边）。
                 界面文字也是口径的一份副本（单一源纪律），不得再抄具体数值 ⇒ 只写"按分项费率计费"。 */}
@@ -395,7 +395,7 @@ export default function BacktestPage() {
               {statCard('年化波动率', result.annualVol != null ? `${result.annualVol}%` : '--')}
               {statCard('卡玛比率', result.calmar != null ? String(result.calmar) : '--', (result.calmar ?? 0) >= 1 ? '#4ade80' : '#e2e8f0')}
               {statCard('交易次数', `${result.tradeCount} 次`)}
-              {statCard('基准(买入持有)', `${result.benchmarkReturn >= 0 ? '+' : ''}${result.benchmarkReturn}%`, '#94a3b8')}
+              {statCard('基准(买入持有)', `${result.benchmarkReturn >= 0 ? '+' : ''}${result.benchmarkReturn}%`, '#a5b4cb')}
               {result.benchmark300Return != null &&
                 statCard('沪深300基准', `${result.benchmark300Return >= 0 ? '+' : ''}${result.benchmark300Return}%`, '#f59e0b')}
               {statCard('期末资金', `$${result.finalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}`)}
@@ -428,14 +428,14 @@ export default function BacktestPage() {
                 📋 交易明细（最近 {result.trades.length} 笔{result.tradeCount > result.trades.length ? `，共 ${result.tradeCount} 笔` : ''}）
               </h3>
               {result.trades.length === 0 ? (
-                <p style={{ color: '#64748b', fontSize: '13px', textAlign: 'center', padding: '16px 0' }}>
+                <p style={{ color: '#7c8ba1', fontSize: '13px', textAlign: 'center', padding: '16px 0' }}>
                   该参数下未触发交易（策略始终空仓或持仓）
                 </p>
               ) : (
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
                     <thead>
-                      <tr style={{ color: '#64748b', textAlign: 'left' }}>
+                      <tr style={{ color: '#7c8ba1', textAlign: 'left' }}>
                         <th style={thStyle}>买入日期</th>
                         <th style={thStyle}>买入价</th>
                         <th style={thStyle}>卖出日期</th>
@@ -451,7 +451,7 @@ export default function BacktestPage() {
                           <td style={tdStyle}>${t.entryPrice.toFixed(2)}</td>
                           <td style={tdStyle}>
                             {t.exitDate}
-                            {t.forced && <span style={{ color: '#64748b' }}>（期末清仓）</span>}
+                            {t.forced && <span style={{ color: '#7c8ba1' }}>（期末清仓）</span>}
                           </td>
                           <td style={tdStyle}>${t.exitPrice.toFixed(2)}</td>
                           <td style={tdStyle}>{t.holdDays} 天</td>
@@ -473,7 +473,7 @@ export default function BacktestPage() {
           <div
             style={{
               textAlign: 'center',
-              color: '#64748b',
+              color: '#7c8ba1',
               padding: '40px',
               backgroundColor: '#0d1322',
               borderRadius: '12px',
@@ -484,7 +484,7 @@ export default function BacktestPage() {
           </div>
         )}
 
-        <p style={{ textAlign: 'center', color: '#475569', fontSize: '12px', marginTop: '20px' }}>
+        <p style={{ textAlign: 'center', color: '#7c8ba1', fontSize: '12px', marginTop: '20px' }}>
           📊 回测结果仅供参考，不构成投资建议 · 历史表现不代表未来收益
         </p>
       </main>
@@ -495,7 +495,7 @@ export default function BacktestPage() {
 const inputStyle: React.CSSProperties = {
   padding: '8px 12px',
   fontSize: '13px',
-  color: '#e2e8f0',
+  color: '#eef2f8',
   backgroundColor: '#0d1322',
   border: '1px solid #334155',
   borderRadius: '8px',
@@ -511,5 +511,5 @@ const thStyle: React.CSSProperties = {
 
 const tdStyle: React.CSSProperties = {
   padding: '8px 10px',
-  color: '#94a3b8',
+  color: '#a5b4cb',
 };

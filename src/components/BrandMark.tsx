@@ -60,7 +60,7 @@ export default function BrandMark({
       <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="url(#bmk-glow)" />
 
       {/* 行情网格纹理 */}
-      <path d="M2 22H62 M2 42H62 M22 2V62 M42 2V62" stroke="#94a3b8" strokeOpacity="0.07" strokeWidth="1" />
+      <path d="M2 22H62 M2 42H62 M22 2V62 M42 2V62" stroke="#a5b4cb" strokeOpacity="0.07" strokeWidth="1" />
 
       {/* K 线三兄弟：逐级抬升 */}
       <g stroke="#7dd3fc" strokeOpacity="0.66" strokeWidth="1.6" strokeLinecap="round">

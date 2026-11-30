@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { authApi } from '../api';
 import { theme } from '../lib/theme';
 import InviteManagerModal from './InviteManagerModal';
+import Modal from './Modal';
 
 const MENU_BTN = {
   width: '100%',
@@ -38,6 +39,14 @@ function ChangePasswordModal({ username, onClose }: { username: string; onClose:
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  // 成功后自动关闭的计时器：卸载时必须清掉，否则组件已卸载仍会调用父组件的 setState
+  const autoCloseTimer = useRef<number | undefined>(undefined);
+  useEffect(
+    () => () => {
+      window.clearTimeout(autoCloseTimer.current);
+    },
+    [],
+  );
 
   const submit = async () => {
     if (busy) return;
@@ -50,7 +59,7 @@ function ChangePasswordModal({ username, onClose }: { username: string; onClose:
       const r = await authApi.changePassword(oldPwd, newPwd);
       if (!r.ok) throw new Error(r.error || '修改失败，请重试');
       setDone(true);
-      window.setTimeout(onClose, 1800);
+      autoCloseTimer.current = window.setTimeout(onClose, 1800);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -59,41 +68,39 @@ function ChangePasswordModal({ username, onClose }: { username: string; onClose:
   };
 
   return (
-    <div
-      onClick={onClose}
-      style={{ position: 'fixed', inset: 0, zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(4,8,16,0.66)', backdropFilter: 'blur(4px)' }}
-    >
+    <Modal label="修改密码" onClose={onClose} width={360} panelStyle={{ padding: '22px 22px 18px' }}>
       <div
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') onClose(); }}
-        style={{ ...theme.glass, width: 360, maxWidth: '92vw', padding: '22px 22px 18px' }}
+        onKeyDown={(e) => {
+          // Enter 提交只认输入框：否则焦点落在「取消」按钮上按 Enter 会先关闭再提交
+          if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') submit();
+        }}
       >
         <div style={{ fontSize: 16, fontWeight: 700, color: theme.color.text, marginBottom: 4 }}>修改密码</div>
         <div style={{ fontSize: 12, color: theme.color.textFaint, marginBottom: 16 }}>账号：{username} · 改密后无需重新登录</div>
         {done ? (
-          <div style={{ padding: '14px 0 8px', textAlign: 'center', fontSize: 14, color: '#4ade80' }}>✓ 密码已更新，下次登录请使用新密码</div>
+          <div role="status" style={{ padding: '14px 0 8px', textAlign: 'center', fontSize: 14, color: '#4ade80' }}>✓ 密码已更新，下次登录请使用新密码</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
-            <input type="password" style={INPUT} value={oldPwd} onChange={(e) => setOldPwd(e.target.value)} placeholder="旧密码" autoFocus />
-            <input type="password" style={INPUT} value={newPwd} onChange={(e) => setNewPwd(e.target.value)} placeholder="新密码（6-64 位）" />
-            <input type="password" style={INPUT} value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} placeholder="确认新密码" />
+            <input type="password" style={INPUT} value={oldPwd} onChange={(e) => setOldPwd(e.target.value)} placeholder="旧密码" aria-label="旧密码" autoFocus />
+            <input type="password" style={INPUT} value={newPwd} onChange={(e) => setNewPwd(e.target.value)} placeholder="新密码（6-64 位）" aria-label="新密码（6-64 位）" autoComplete="new-password" />
+            <input type="password" style={INPUT} value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} placeholder="确认新密码" aria-label="确认新密码" autoComplete="new-password" />
             {error && (
-              <div style={{ fontSize: 12.5, color: '#f87171', backgroundColor: 'rgba(248,113,113,0.07)', border: '1px solid rgba(248,113,113,0.22)', borderRadius: 8, padding: '8px 11px' }}>
+              <div role="alert" style={{ fontSize: 12.5, color: '#f87171', backgroundColor: 'rgba(248,113,113,0.07)', border: '1px solid rgba(248,113,113,0.22)', borderRadius: 8, padding: '8px 11px' }}>
                 ⚠️ {error}
               </div>
             )}
             <div style={{ display: 'flex', gap: 10, marginTop: 2 }}>
-              <button onClick={onClose} style={{ flex: 1, padding: '10px 0', fontSize: 13, color: theme.color.textMuted, backgroundColor: 'transparent', border: `1px solid ${theme.color.borderStrong}`, borderRadius: 8, cursor: 'pointer' }}>
+              <button type="button" onClick={onClose} style={{ flex: 1, padding: '10px 0', fontSize: 13, color: theme.color.textMuted, backgroundColor: 'transparent', border: `1px solid ${theme.color.borderStrong}`, borderRadius: 8, cursor: 'pointer' }}>
                 取消
               </button>
-              <button onClick={submit} disabled={busy} style={{ flex: 1, padding: '10px 0', fontSize: 13, fontWeight: 700, color: '#fff', background: 'linear-gradient(135deg, #1d4ed8, #3b82f6)', border: 'none', borderRadius: 8, cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}>
+              <button type="button" onClick={submit} disabled={busy} style={{ flex: 1, padding: '10px 0', fontSize: 13, fontWeight: 700, color: '#fff', background: 'linear-gradient(135deg, #1d4ed8, #3b82f6)', border: 'none', borderRadius: 8, cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.7 : 1 }}>
                 {busy ? '提交中…' : '确认修改'}
               </button>
             </div>
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -104,6 +111,8 @@ export default function UserMenu() {
   const [pwdOpen, setPwdOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const boxRef = useRef<HTMLSpanElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     authApi
@@ -122,7 +131,11 @@ export default function UserMenu() {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) setMenuOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        // 焦点回到触发按钮：Esc 关闭后焦点不该丢在已消失的菜单里
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener('mousedown', onClick);
     document.addEventListener('keydown', onKey);
@@ -130,6 +143,11 @@ export default function UserMenu() {
       document.removeEventListener('mousedown', onClick);
       document.removeEventListener('keydown', onKey);
     };
+  }, [menuOpen]);
+
+  // 打开后把焦点移进菜单：键盘用户不必在顶栏里一路 Tab 才够得到菜单项
+  useEffect(() => {
+    if (menuOpen) menuRef.current?.querySelector<HTMLElement>('button')?.focus();
   }, [menuOpen]);
 
   // 窄屏检测：手机上把用户胶囊收缩为「头像圆点」。
@@ -148,8 +166,12 @@ export default function UserMenu() {
 
   return (
     <span ref={boxRef} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13px', position: 'relative' }}>
-      {/* 头像胶囊（点击展开菜单） */}
-      <span
+      {/* 头像胶囊（点击展开菜单）——原生按钮：键盘可 Tab 聚焦、Enter/空格 展开 */}
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
         onClick={() => setMenuOpen((v) => !v)}
         style={{
           display: 'inline-flex',
@@ -162,6 +184,9 @@ export default function UserMenu() {
           color: '#93c5fd',
           cursor: 'pointer',
           userSelect: 'none',
+          fontSize: 'inherit',
+          lineHeight: 'inherit',
+          fontFamily: 'inherit',
         }}
         title="账号菜单"
       >
@@ -190,14 +215,17 @@ export default function UserMenu() {
                 管理员
               </span>
             )}
-            <span style={{ fontSize: 9, color: '#64748b', transform: menuOpen ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}>▼</span>
+            <span style={{ fontSize: 9, color: '#7c8ba1', transform: menuOpen ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}>▼</span>
           </>
         )}
-      </span>
+      </button>
 
       {/* 下拉菜单 */}
       {menuOpen && (
         <div
+          ref={menuRef}
+          role="menu"
+          aria-label="账号菜单"
           style={{
             position: 'absolute',
             top: 'calc(100% + 8px)',
@@ -217,6 +245,8 @@ export default function UserMenu() {
           {/* 邀请码管理：仅管理员可见（后端 /api/auth/invites 同样会校验，前端只是不显示入口） */}
           {isAdmin && (
             <button
+              type="button"
+              role="menuitem"
               style={{ ...MENU_BTN, borderRadius: 7 }}
               onClick={() => {
                 setMenuOpen(false);
@@ -227,6 +257,8 @@ export default function UserMenu() {
             </button>
           )}
           <button
+            type="button"
+            role="menuitem"
             style={{ ...MENU_BTN, borderRadius: 7 }}
             onClick={() => {
               setMenuOpen(false);
@@ -236,7 +268,9 @@ export default function UserMenu() {
             🔑 修改密码
           </button>
           <button
-            style={{ ...MENU_BTN, borderRadius: 7, color: '#94a3b8' }}
+            type="button"
+            role="menuitem"
+            style={{ ...MENU_BTN, borderRadius: 7, color: '#a5b4cb' }}
             onClick={async () => {
               setMenuOpen(false);
               await authApi.logout().catch(() => undefined);

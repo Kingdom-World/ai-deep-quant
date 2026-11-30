@@ -73,7 +73,7 @@ export default function LoginPage({ onLogin }: { onLogin: (username: string) => 
         justifyContent: 'center',
         overflow: 'hidden',
         background: 'transparent',
-        color: '#e2e8f0',
+        color: '#eef2f8',
         fontFamily: "-apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif",
       }}
     >
@@ -116,7 +116,7 @@ export default function LoginPage({ onLogin }: { onLogin: (username: string) => 
           >
             AI 深度量化
           </div>
-          <div style={{ fontSize: 12, color: '#64748b', marginTop: 10, letterSpacing: 4, fontFamily: 'Consolas, monospace' }}>
+          <div style={{ fontSize: 12, color: '#7c8ba1', marginTop: 10, letterSpacing: 4, fontFamily: 'Consolas, monospace' }}>
             DEEP QUANT SYSTEM · v2.0
           </div>
         </div>
@@ -202,7 +202,7 @@ export default function LoginPage({ onLogin }: { onLogin: (username: string) => 
       >
         <div style={{ display: 'flex', width: 'max-content', gap: 48, animation: 'pq-ticker 26s linear infinite' }}>
           {[...FEATURES, ...FEATURES, ...FEATURES].map((f, i) => (
-            <span key={i} style={{ fontSize: 12, color: '#64748b', fontFamily: 'Consolas, monospace', whiteSpace: 'nowrap' }}>
+            <span key={i} style={{ fontSize: 12, color: '#7c8ba1', fontFamily: 'Consolas, monospace', whiteSpace: 'nowrap' }}>
               <span style={{ color: '#60a5fa' }}>◆</span> {f}
             </span>
           ))}

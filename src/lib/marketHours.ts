@@ -92,5 +92,5 @@ export function getMarketStatus(market: MarketCode, now: Date = new Date()): Mar
 
 /** 状态徽章的颜色：交易中=红(开盘活跃)，休市=灰 */
 export function statusColor(status: MarketStatus): string {
-  return status.open ? '#ef4444' : '#94a3b8';
+  return status.open ? '#ef4444' : '#a5b4cb';
 }

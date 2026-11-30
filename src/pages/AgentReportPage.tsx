@@ -21,9 +21,9 @@ const VERDICT_COLOR: Record<string, string> = {
   BUY: '#ef4444',
   SELL: '#22c55e',
   HOLD: '#facc15',
-  观望: '#94a3b8',
+  观望: '#a5b4cb',
   '降级·分批试探': '#f59e0b',
-  '——': '#94a3b8',
+  '——': '#a5b4cb',
 };
 
 /** 极简 markdown 渲染（## 标题 / - 列表 / 普通行） */
@@ -69,7 +69,7 @@ function renderMd(text: string) {
 const BIAS_CHIP: Record<string, { text: string; color: string }> = {
   bullish: { text: '偏多', color: '#ef4444' },
   bearish: { text: '偏空', color: '#22c55e' },
-  neutral: { text: '中性', color: '#94a3b8' },
+  neutral: { text: '中性', color: '#a5b4cb' },
 };
 
 export default function AgentReportPage() {
@@ -99,7 +99,7 @@ export default function AgentReportPage() {
   }
   if (!trace) {
     return (
-      <div style={{ ...theme.page, color: '#64748b' }}>
+      <div style={{ ...theme.page, color: '#7c8ba1' }}>
         <div style={{ padding: 24 }}>加载报告中…</div>
       </div>
     );
@@ -107,12 +107,12 @@ export default function AgentReportPage() {
 
   const stages = (trace.stages ?? {}) as any;
   const final = trace.final as any;
-  const vColor = VERDICT_COLOR[final?.decision] ?? '#94a3b8';
+  const vColor = VERDICT_COLOR[final?.decision] ?? '#a5b4cb';
   const debate = stages.debate ?? {};
 
   return (
     <div style={{ ...theme.page }}>
-      <div style={{ padding: '20px 24px 44px' }}>
+      <div style={theme.pageWrap}>
       <div>
         {/* 文档头 */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0 4px', flexWrap: 'wrap' }}>
@@ -121,7 +121,7 @@ export default function AgentReportPage() {
           </span>
           <h1 style={{ fontSize: 19, margin: 0 }}>
             📄 团队研究报告 · {trace.symbol}
-            {trace.name ? <span style={{ fontSize: 13, color: '#94a3b8', marginLeft: 8 }}>{trace.name}</span> : null}
+            {trace.name ? <span style={{ fontSize: 13, color: '#a5b4cb', marginLeft: 8 }}>{trace.name}</span> : null}
           </h1>
           <button
             onClick={async () => {
@@ -139,7 +139,7 @@ export default function AgentReportPage() {
             🗑 删除此报告
           </button>
         </div>
-        <div style={{ fontSize: 12, color: '#64748b', marginBottom: 14 }}>
+        <div style={{ fontSize: 12, color: '#7c8ba1', marginBottom: 14 }}>
           模式 {trace.mode} · 生成于 {fmtDateTime(trace.ranAt)} · 报告编号 {trace.reportId}
         </div>
 
@@ -172,7 +172,7 @@ export default function AgentReportPage() {
           return (
             <div style={{ ...CARD, marginBottom: 16, border: `1px solid ${allRule ? 'rgba(248,113,113,0.4)' : 'rgba(96,165,250,0.22)'}` }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: allRule ? '#f87171' : '#e2e8f0' }}>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: allRule ? '#f87171' : '#eef2f8' }}>
                   {allRule ? '⚠️ 本次分析未接入云端大模型' : '🛰️ AI 参与度'}
                 </div>
                 <div style={{ fontSize: 12.5, color: allRule ? '#f87171' : '#93c5fd', fontFamily: 'Consolas, monospace', fontWeight: 700 }}>
@@ -182,9 +182,9 @@ export default function AgentReportPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 {roster.map((r, i) => (
                   <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11.5, flexWrap: 'wrap' }}>
-                    <span style={{ width: 62, color: r.engine === 'llm' ? '#6ee7b7' : '#94a3b8' }}>{r.engine === 'llm' ? '🛰️ AI' : '⚙️ 规则'}</span>
+                    <span style={{ width: 62, color: r.engine === 'llm' ? '#6ee7b7' : '#a5b4cb' }}>{r.engine === 'llm' ? '🛰️ AI' : '⚙️ 规则'}</span>
                     <span style={{ flex: 1, minWidth: 150, color: '#cbd5e1' }}>{r.seat}</span>
-                    <span style={{ color: '#64748b', fontFamily: 'Consolas, monospace' }}>{r.model}</span>
+                    <span style={{ color: '#7c8ba1', fontFamily: 'Consolas, monospace' }}>{r.model}</span>
                   </div>
                 ))}
               </div>
@@ -206,14 +206,14 @@ export default function AgentReportPage() {
         {/* 最终结论 */}
         <div style={{ ...CARD, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap', border: `1px solid ${vColor}66` }}>
           <div>
-            <div style={{ fontSize: 11, color: '#64748b', letterSpacing: 1 }}>研究结论 · 非投资建议</div>
+            <div style={{ fontSize: 11, color: '#7c8ba1', letterSpacing: 1 }}>研究结论 · 非投资建议</div>
             <div style={{ fontSize: 30, fontWeight: 800, color: vColor }}>{final?.decision}</div>
           </div>
           <div style={{ flex: 1, minWidth: 220, fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.7 }}>{final?.note}</div>
           {final?.teamScore != null && (
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 24, fontWeight: 800, color: '#93c5fd', fontFamily: 'Consolas, monospace' }}>{final.teamScore}</div>
-              <div style={{ fontSize: 10, color: '#64748b' }}>团队研究评分</div>
+              <div style={{ fontSize: 10, color: '#7c8ba1' }}>团队研究评分</div>
             </div>
           )}
         </div>
@@ -227,7 +227,7 @@ export default function AgentReportPage() {
                 <span style={{ fontWeight: 800, fontSize: '14px', color: '#93c5fd' }}>{a.name}</span>
                 <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   {a.confidence != null && (
-                    <span style={{ fontSize: 11, color: '#64748b' }}>置信度 {a.confidence}</span>
+                    <span style={{ fontSize: 11, color: '#7c8ba1' }}>置信度 {a.confidence}</span>
                   )}
                   {a.bias && (
                     <span style={{ fontSize: 11, color: chip.color, border: `1px solid ${chip.color}55`, borderRadius: 999, padding: '1px 8px' }}>
@@ -236,10 +236,10 @@ export default function AgentReportPage() {
                   )}
                 </span>
               </div>
-              <div style={{ fontSize: 11, color: '#64748b', marginBottom: 8 }}>{a.role}</div>
+              <div style={{ fontSize: 11, color: '#7c8ba1', marginBottom: 8 }}>{a.role}</div>
               {renderMd(a.report)}
               {(a.sources ?? []).length > 0 && (
-                <div style={{ marginTop: 8, fontSize: 11, color: '#475569' }}>数据来源：{a.sources.join('；')}</div>
+                <div style={{ marginTop: 8, fontSize: 11, color: '#7c8ba1' }}>数据来源：{a.sources.join('；')}</div>
               )}
               {(a.limitations ?? []).length > 0 && (
                 <div style={{ marginTop: 4, fontSize: 11, color: '#f59e0b', opacity: 0.85 }}>⚠ 局限：{a.limitations.join('；')}</div>
@@ -251,10 +251,10 @@ export default function AgentReportPage() {
         {/* 第二阶段：辩论全文 */}
         {debate.round1 && (
           <div style={{ ...CARD, marginBottom: 16 }}>
-            <div style={{ fontWeight: 800, fontSize: '14px', color: '#e2e8f0', marginBottom: 10 }}>🗣️ 多空辩论（两轮）</div>
+            <div style={{ fontWeight: 800, fontSize: '14px', color: '#eef2f8', marginBottom: 10 }}>🗣️ 多空辩论（两轮）</div>
             {[debate.round1, debate.round2].map((r: any, ri: number) => (
               <div key={ri} style={{ marginBottom: ri === 0 ? 14 : 0 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#94a3b8', marginBottom: 6 }}>第 {ri + 1} 轮</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#a5b4cb', marginBottom: 6 }}>第 {ri + 1} 轮</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                   <div style={{ borderLeft: '2px solid #ef4444', paddingLeft: 10 }}>
                     <div style={{ fontSize: 12.5, fontWeight: 700, color: '#fca5a5' }}>{r.bull?.name}</div>
@@ -274,7 +274,7 @@ export default function AgentReportPage() {
             {debate.chief && (
               <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #1e293b', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <span style={{ fontWeight: 700, fontSize: '13px', color: '#93c5fd' }}>{debate.chief.name}</span>
-                <span style={{ fontSize: 15, fontWeight: 800, color: VERDICT_COLOR[debate.chief.verdict] ?? '#e2e8f0', border: `1px solid ${VERDICT_COLOR[debate.chief.verdict] ?? '#e2e8f0'}66`, borderRadius: 8, padding: '2px 10px' }}>
+                <span style={{ fontSize: 15, fontWeight: 800, color: VERDICT_COLOR[debate.chief.verdict] ?? '#eef2f8', border: `1px solid ${VERDICT_COLOR[debate.chief.verdict] ?? '#eef2f8'}66`, borderRadius: 8, padding: '2px 10px' }}>
                   {debate.chief.verdict}
                 </span>
                 <span style={{ fontSize: 12.5, color: '#cbd5e1', flex: 1 }}>{debate.chief.reason}</span>
@@ -290,9 +290,9 @@ export default function AgentReportPage() {
               <span style={{ fontWeight: 700, fontSize: '13px', color: '#93c5fd' }}>{stages.trade.name}</span>
               {stages.trade.approved ? (
                 <>
-                  <span style={{ fontSize: 12.5, color: '#94a3b8' }}>入场 <b style={{ color: '#e2e8f0', fontFamily: 'Consolas,monospace' }}>{stages.trade.entry}</b></span>
-                  <span style={{ fontSize: 12.5, color: '#94a3b8' }}>目标 <b style={{ color: '#ef4444', fontFamily: 'Consolas,monospace' }}>{stages.trade.target}</b></span>
-                  <span style={{ fontSize: 12.5, color: '#94a3b8' }}>止损 <b style={{ color: '#22c55e', fontFamily: 'Consolas,monospace' }}>{stages.trade.stop}</b></span>
+                  <span style={{ fontSize: 12.5, color: '#a5b4cb' }}>入场 <b style={{ color: '#eef2f8', fontFamily: 'Consolas,monospace' }}>{stages.trade.entry}</b></span>
+                  <span style={{ fontSize: 12.5, color: '#a5b4cb' }}>目标 <b style={{ color: '#ef4444', fontFamily: 'Consolas,monospace' }}>{stages.trade.target}</b></span>
+                  <span style={{ fontSize: 12.5, color: '#a5b4cb' }}>止损 <b style={{ color: '#22c55e', fontFamily: 'Consolas,monospace' }}>{stages.trade.stop}</b></span>
                   <span style={{ fontSize: 12.5, color: '#4ade80' }}>风险回报比 1:{stages.trade.rr}</span>
                 </>
               ) : null}
@@ -300,7 +300,7 @@ export default function AgentReportPage() {
             {stages.trade.scenarios && (
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
                 <thead>
-                  <tr style={{ color: '#64748b', fontSize: 11 }}>
+                  <tr style={{ color: '#7c8ba1', fontSize: 11 }}>
                     {['场景', '概率', '目标价', '预计盈亏'].map((h) => (
                       <th key={h} style={{ textAlign: 'left', padding: '4px 8px', fontWeight: 500 }}>{h}</th>
                     ))}
@@ -318,17 +318,17 @@ export default function AgentReportPage() {
                 </tbody>
               </table>
             )}
-            <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 8 }}>{stages.trade.note}</div>
+            <div style={{ fontSize: 12, color: '#a5b4cb', marginTop: 8 }}>{stages.trade.note}</div>
           </div>
         )}
 
         {/* 第四/五阶段：风险辩论与终审 */}
         {stages.risk?.chief && (
           <div style={{ ...CARD, marginBottom: 16 }}>
-            <div style={{ fontWeight: 800, fontSize: '14px', color: '#e2e8f0', marginBottom: 10 }}>⚖️ 风险辩论与终审</div>
+            <div style={{ fontWeight: 800, fontSize: '14px', color: '#eef2f8', marginBottom: 10 }}>⚖️ 风险辩论与终审</div>
             {(stages.risk.debate ?? []).map((r: any, i: number) => (
               <div key={i} style={{ marginBottom: 10 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#94a3b8', marginBottom: 4 }}>{r.round}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#a5b4cb', marginBottom: 4 }}>{r.round}</div>
                 {r.aggressive && (
                   <div style={{ fontSize: 12.5, color: '#cbd5e1', lineHeight: 1.7, marginBottom: 4 }}>
                     <b style={{ color: '#fca5a5' }}>激进派：</b>{r.aggressive}
@@ -348,16 +348,16 @@ export default function AgentReportPage() {
             ))}
             <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #1e293b' }}>
               <span style={{ fontWeight: 700, fontSize: '13px', color: '#93c5fd' }}>{stages.risk.chief.name}</span>
-              <span style={{ fontSize: 16, fontWeight: 800, color: VERDICT_COLOR[stages.risk.chief.decision] ?? '#e2e8f0', margin: '0 12px' }}>
+              <span style={{ fontSize: 16, fontWeight: 800, color: VERDICT_COLOR[stages.risk.chief.decision] ?? '#eef2f8', margin: '0 12px' }}>
                 {stages.risk.chief.decision}
               </span>
-              <span style={{ fontSize: 12, color: '#94a3b8' }}>建议仓位：{stages.risk.chief.sizing}</span>
+              <span style={{ fontSize: 12, color: '#a5b4cb' }}>建议仓位：{stages.risk.chief.sizing}</span>
               <div style={{ fontSize: 12.5, color: '#cbd5e1', marginTop: 6 }}>{stages.risk.chief.notes}</div>
             </div>
           </div>
         )}
 
-        <div style={{ fontSize: 11, color: '#475569', textAlign: 'center', padding: '8px 0', lineHeight: 1.7 }}>
+        <div style={{ fontSize: 11, color: '#7c8ba1', textAlign: 'center', padding: '8px 0', lineHeight: 1.7 }}>
           {trace.disclaimer}
         </div>
       </div>

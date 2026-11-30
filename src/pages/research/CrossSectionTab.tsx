@@ -64,13 +64,13 @@ function CrossSectionLab() {
       chartInst.current.setOption({
         grid: { left: 70, right: 20, top: 30, bottom: 28 },
         tooltip: { trigger: 'axis' },
-        xAxis: { type: 'category', data: result.equity.map((e) => e.date), axisLabel: { color: '#64748b', fontSize: 10 } },
-        yAxis: { type: 'value', scale: true, axisLabel: { color: '#64748b', fontSize: 10 } },
+        xAxis: { type: 'category', data: result.equity.map((e) => e.date), axisLabel: { color: '#7c8ba1', fontSize: 10 } },
+        yAxis: { type: 'value', scale: true, axisLabel: { color: '#7c8ba1', fontSize: 10 } },
         series: [{
           type: 'line', data: result.equity.map((e) => e.value), showSymbol: false,
           lineStyle: { color: '#60a5fa', width: 2 }, areaStyle: { color: 'rgba(96,165,250,0.08)' },
         }],
-        textStyle: { color: '#94a3b8' },
+        textStyle: { color: '#a5b4cb' },
       });
     }
     // 🔴 cleanup 必须 dispose（2026-10-13 修，原实现只置 null 不 dispose ⇒ 泄漏）
@@ -190,7 +190,7 @@ function CrossSectionLab() {
           <FreshnessNotice freshness={result.dataFreshness} />
           <div ref={chartRef} style={{ width: '100%', height: 260, marginTop: 12 }} />
           {/* 桥接（R-E）：本页结果不写入实验留痕；追问入口（R-B） */}
-          <div style={{ fontSize: 12, color: '#64748b', marginTop: 10, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+          <div style={{ fontSize: 12, color: '#7c8ba1', marginTop: 10, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             <span>↳ 横截面结果不写入实验留痕；要留痕请到 <Link to="/backtest" style={{ color: '#60a5fa' }}>策略回测</Link> 跑单标的回测。</span>
             <Link to="/agent-research" style={{ color: '#60a5fa' }}>用 Agent 追问本次回测 →</Link>
           </div>

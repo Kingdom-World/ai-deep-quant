@@ -5,7 +5,7 @@
 //   · 市价/限价下单（含搜索联想）、撤单、一键平仓、账户重置
 //   · 自动策略（maCross / rsiReversal / gridTrading / combo）启停
 // ─────────────────────────────────────────────────────────────
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import * as echarts from 'echarts';
 import {
@@ -44,7 +44,7 @@ const CARD = {
 const INPUT = {
   padding: '9px 12px',
   fontSize: '13px',
-  color: '#e2e8f0',
+  color: '#eef2f8',
   backgroundColor: '#0d1322',
   border: '1px solid #334155',
   borderRadius: '8px',
@@ -73,12 +73,39 @@ const STATUS_LABEL: Record<string, { text: string; color: string }> = {
   filled: { text: '已成交', color: '#4ade80' },
   resting: { text: '挂单中', color: '#facc15' },
   pending: { text: '处理中', color: '#facc15' },
-  canceled: { text: '已撤销', color: '#94a3b8' },
+  canceled: { text: '已撤销', color: '#a5b4cb' },
   rejected: { text: '已拒绝', color: '#f87171' },
 };
 
+/** 账户总览的五个指标名（首屏加载占位用，顺序与下方 stats 一致） */
+const STAT_LABELS = ['总资产', '可用现金', '持仓市值', '累计盈亏', '当日盈亏'];
+
 const fmtMoney = (v: number, digits = 2) =>
   v.toLocaleString('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+/** 取得绑定在当前容器上的图表实例。
+ *  容器被条件渲染卸载再挂载后，旧实例仍连在已脱离文档的节点上——继续 setOption 会画到
+ *  看不见的地方，新容器始终空白。发现实例不是连着当前容器就丢弃重建。 */
+function ensureChart(ref: RefObject<echarts.ECharts | null>, el: HTMLElement) {
+  if (ref.current && ref.current.getDom() !== el) {
+    ref.current.dispose();
+    ref.current = null;
+  }
+  if (!ref.current) ref.current = echarts.init(el);
+  return ref.current;
+}
+
+/** 禁用态按钮：与可用态拉开视觉差异（否则按钮看起来能点、点了却没反应） */
+const BTN_DISABLED = { opacity: 0.5, cursor: 'not-allowed' } as const;
+
+/** "文字按钮"：语义上是操作（可 Tab 聚焦、Enter/空格触发），视觉上保持纯文字 */
+const LINK_BTN = {
+  background: 'none',
+  border: 'none',
+  padding: 0,
+  font: 'inherit',
+  cursor: 'pointer',
+} as const;
 
 export default function PaperTradingPage() {
   const navigate = useNavigate();
@@ -88,6 +115,11 @@ export default function PaperTradingPage() {
   const [logs, setLogs] = useState<PaperLogEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  // 首屏加载态：account 在首次刷新完成前是 null，不能据此显示"暂无持仓 / 暂无委托"
+  const [loaded, setLoaded] = useState(false);
+  // 策略 / 日志 / 告警是可降级的附属接口：失败不能拖垮账户区，
+  // 但必须让用户看见"是加载失败，不是没有数据"
+  const [subFail, setSubFail] = useState({ strategies: false, logs: false, alerts: false });
 
   // 下单表单
   const [symbol, setSymbol] = useState('sh600519');
@@ -109,7 +141,12 @@ export default function PaperTradingPage() {
 
   // 搜索联想
   const [suggestions, setSuggestions] = useState<{ name: string; code: string; market: string }[]>([]);
+  // 键盘上下键在联想列表中的高亮下标；-1 = 未选中任何项
+  const [suggestIdx, setSuggestIdx] = useState(-1);
   const suggestTimer = useRef<number | undefined>(undefined);
+  const blurTimer = useRef<number | undefined>(undefined);
+  // 请求序号：每次输入 +1，联想请求返回时与自己发出的序号比对，旧结果一律丢弃
+  const suggestSeq = useRef(0);
 
   // 行情联动面板
   const [selectedSymbol, setSelectedSymbol] = useState('');
@@ -144,18 +181,29 @@ export default function PaperTradingPage() {
     try {
       const [acc, sts, lgs, alr] = await Promise.all([
         paperApi.getAccount(),
-        paperApi.listStrategies().catch(() => [] as PaperStrategy[]),
-        paperApi.getLogs().catch(() => [] as PaperLogEntry[]),
-        paperApi.listAlerts().catch(() => null),
+        // 附属接口失败 → 回落为空值并记下失败标记（界面显示"加载失败"，不与"暂无"混淆）
+        paperApi.listStrategies().then(
+          (v) => ({ ok: true as const, v }),
+          () => ({ ok: false as const, v: [] as PaperStrategy[] }),
+        ),
+        paperApi.getLogs().then(
+          (v) => ({ ok: true as const, v }),
+          () => ({ ok: false as const, v: [] as PaperLogEntry[] }),
+        ),
+        paperApi.listAlerts().then(
+          (v) => ({ ok: true as const, v }),
+          () => ({ ok: false as const, v: null }),
+        ),
       ]);
+      setSubFail({ strategies: !sts.ok, logs: !lgs.ok, alerts: !alr.ok || !alr.v?.ok });
       setAccount(acc);
-      setStrategies(sts);
-      setLogs(lgs);
-      if (alr?.ok) {
-        setAlertList(alr.alerts);
-        setTriggeredList(alr.triggered);
+      setStrategies(sts.v);
+      setLogs(lgs.v);
+      if (alr.v?.ok) {
+        setAlertList(alr.v.alerts);
+        setTriggeredList(alr.v.triggered);
         // 新触发的告警弹提醒（首次加载不弹，避免历史触发刷屏）
-        const fresh = alr.triggered.filter((t) => !seenTriggered.current.has(t.id));
+        const fresh = alr.v.triggered.filter((t) => !seenTriggered.current.has(t.id));
         if (fresh.length > 0 && seenTriggered.current.size > 0) {
           setAlertNotice(
             `🔔 价格告警触发：${fresh
@@ -163,11 +211,14 @@ export default function PaperTradingPage() {
               .join('；')}`,
           );
         }
-        alr.triggered.forEach((t) => seenTriggered.current.add(t.id));
+        alr.v.triggered.forEach((t) => seenTriggered.current.add(t.id));
       }
       setError(null);
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      // 成功失败都算"首屏已出结果"：失败时显示错误而不是"暂无持仓"
+      setLoaded(true);
     }
   }, []);
 
@@ -213,10 +264,18 @@ export default function PaperTradingPage() {
 
   // 分时图
   useEffect(() => {
-    if (!intradayRef.current || minutePoints.length === 0) return;
-    if (!intradayChart.current) intradayChart.current = echarts.init(intradayRef.current);
+    if (!intradayRef.current) return;
+    // 换票后新数据为空（行情源失败 / 非交易时段）：必须清图，
+    // 否则上一只票的走势会一直挂着，被误读成当前票
+    if (minutePoints.length === 0) {
+      intradayChart.current?.clear();
+      return;
+    }
+    const chart = ensureChart(intradayChart, intradayRef.current);
     const prices = minutePoints.map((p) => p.price);
-    intradayChart.current.setOption({
+    chart.setOption({
+      // 10 秒轮询整幅重绘，动画只会让线条每 10 秒"抖"一下
+      animation: false,
       backgroundColor: 'transparent',
       grid: { left: 56, right: 12, top: 14, bottom: 22 },
       tooltip: { trigger: 'axis' },
@@ -224,23 +283,28 @@ export default function PaperTradingPage() {
         type: 'category',
         data: minutePoints.map((p) => p.time),
         axisLine: { lineStyle: { color: '#334155' } },
-        axisLabel: { color: '#64748b', fontSize: 10, interval: Math.floor(minutePoints.length / 6) },
+        axisLabel: { color: '#7c8ba1', fontSize: 10, interval: Math.floor(minutePoints.length / 6) },
       },
-      yAxis: { type: 'value', scale: true, axisLabel: { color: '#64748b', fontSize: 10 }, splitLine: { lineStyle: { color: '#1e293b' } } },
+      yAxis: { type: 'value', scale: true, axisLabel: { color: '#7c8ba1', fontSize: 10 }, splitLine: { lineStyle: { color: '#1e293b' } } },
       series: [{
         type: 'line', data: prices, symbol: 'none',
         lineStyle: { color: '#60a5fa', width: 1.5 },
         areaStyle: { color: 'rgba(96,165,250,0.08)' },
       }],
     });
-    intradayChart.current.resize();
+    chart.resize();
   }, [minutePoints]);
 
   // 日K 图（红涨绿跌）
   useEffect(() => {
-    if (!dailyRef.current || dailyK.length === 0) return;
-    if (!dailyChart.current) dailyChart.current = echarts.init(dailyRef.current);
-    dailyChart.current.setOption({
+    if (!dailyRef.current) return;
+    if (dailyK.length === 0) {
+      dailyChart.current?.clear();
+      return;
+    }
+    const chart = ensureChart(dailyChart, dailyRef.current);
+    chart.setOption({
+      animation: false,
       backgroundColor: 'transparent',
       grid: { left: 56, right: 12, top: 14, bottom: 22 },
       tooltip: { trigger: 'axis' },
@@ -248,16 +312,16 @@ export default function PaperTradingPage() {
         type: 'category',
         data: dailyK.map((k) => k.date.slice(5)),
         axisLine: { lineStyle: { color: '#334155' } },
-        axisLabel: { color: '#64748b', fontSize: 10 },
+        axisLabel: { color: '#7c8ba1', fontSize: 10 },
       },
-      yAxis: { type: 'value', scale: true, axisLabel: { color: '#64748b', fontSize: 10 }, splitLine: { lineStyle: { color: '#1e293b' } } },
+      yAxis: { type: 'value', scale: true, axisLabel: { color: '#7c8ba1', fontSize: 10 }, splitLine: { lineStyle: { color: '#1e293b' } } },
       series: [{
         type: 'candlestick',
         data: dailyK.map((k) => [k.open, k.close, k.low, k.high]),
         itemStyle: { color: '#ef4444', color0: '#22c55e', borderColor: '#ef4444', borderColor0: '#22c55e' },
       }],
     });
-    dailyChart.current.resize();
+    chart.resize();
   }, [dailyK]);
 
   // 三图生命周期（resize + 卸载释放）
@@ -282,9 +346,14 @@ export default function PaperTradingPage() {
   // 净值曲线
   useEffect(() => {
     if (!equityRef.current || !account) return;
-    if (!equityChart.current) equityChart.current = echarts.init(equityRef.current);
+    if (!account.equity || account.equity.length === 0) {
+      equityChart.current?.clear();
+      return;
+    }
+    const chart = ensureChart(equityChart, equityRef.current);
     const points = account.equity.slice(-300);
-    equityChart.current.setOption({
+    chart.setOption({
+      animation: false,
       backgroundColor: 'transparent',
       grid: { left: 60, right: 16, top: 20, bottom: 28 },
       tooltip: { trigger: 'axis' },
@@ -292,12 +361,12 @@ export default function PaperTradingPage() {
         type: 'category',
         data: points.map((p) => fmtClock(p.t)),
         axisLine: { lineStyle: { color: '#334155' } },
-        axisLabel: { color: '#64748b', fontSize: 10 },
+        axisLabel: { color: '#7c8ba1', fontSize: 10 },
       },
       yAxis: {
         type: 'value',
         scale: true,
-        axisLabel: { color: '#64748b', fontSize: 10, formatter: (v: number) => v.toLocaleString() },
+        axisLabel: { color: '#7c8ba1', fontSize: 10, formatter: (v: number) => v.toLocaleString() },
         splitLine: { lineStyle: { color: '#1e293b' } },
       },
       series: [
@@ -350,11 +419,14 @@ export default function PaperTradingPage() {
       `${s === 'buy' ? '买入' : '卖出'}委托已提交`,
     );
 
-  // 搜索联想（300ms 防抖）
+  // 搜索联想（300ms 防抖 + 竞态保护）
   const onSymbolInput = (v: string) => {
     setSymbol(v);
     setName('');
+    setSuggestIdx(-1);
     window.clearTimeout(suggestTimer.current);
+    // 每次输入都让在途请求作废：慢返回的旧关键词结果不得覆盖新结果
+    const seq = ++suggestSeq.current;
     const kw = v.trim();
     if (kw.length < 2) {
       setSuggestions([]);
@@ -363,12 +435,53 @@ export default function PaperTradingPage() {
     suggestTimer.current = window.setTimeout(async () => {
       try {
         const list = await searchSymbol(kw);
+        if (seq !== suggestSeq.current) return;
         setSuggestions(list.slice(0, 6));
       } catch {
+        if (seq !== suggestSeq.current) return;
         setSuggestions([]);
       }
     }, 300);
   };
+
+  const pickSuggestion = (s: { name: string; code: string; market: string }) => {
+    suggestSeq.current++;
+    window.clearTimeout(suggestTimer.current);
+    window.clearTimeout(blurTimer.current);
+    setSymbol(s.code);
+    setName(s.name);
+    setSuggestions([]);
+    setSuggestIdx(-1);
+  };
+
+  /** 联想下拉的键盘操作：↑↓ 移动、Enter 选中、Esc 关闭（此前只能鼠标点，键盘用户无法选择） */
+  const onSymbolKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') {
+      setSuggestions([]);
+      return;
+    }
+    if (suggestions.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSuggestIdx((i) => (i + 1) % suggestions.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSuggestIdx((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+    } else if (e.key === 'Enter' && suggestions[suggestIdx]) {
+      e.preventDefault();
+      pickSuggestion(suggestions[suggestIdx]);
+    }
+  };
+
+  // 卸载时清理联想相关的计时器与在途请求（否则卸载后仍会触发 setState）
+  useEffect(
+    () => () => {
+      window.clearTimeout(suggestTimer.current);
+      window.clearTimeout(blurTimer.current);
+      suggestSeq.current++;
+    },
+    [],
+  );
 
   const startStrategy = () =>
     act(
@@ -437,47 +550,53 @@ export default function PaperTradingPage() {
   );
   const LvlRow = ({ label, lvl, color }: { label: string; lvl: { price: number; qty: number }; color: string }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, padding: '1.5px 0' }}>
-      <span style={{ width: 26, color: '#64748b' }}>{label}</span>
-      <span
-        style={{ width: 66, textAlign: 'right', color, fontFamily: 'Consolas, monospace', cursor: 'pointer', fontWeight: 600 }}
+      <span style={{ width: 26, color: '#7c8ba1' }}>{label}</span>
+      <button
+        type="button"
+        style={{ ...LINK_BTN, width: 66, textAlign: 'right', color, fontFamily: 'Consolas, monospace', fontWeight: 600 }}
         onClick={() => { setLimitPrice(lvl.price); setType('limit'); }}
         title="点击填入限价"
+        aria-label={`点击填入限价 ${lvl.price.toFixed(2)}`}
       >
         {lvl.price.toFixed(2)}
-      </span>
+      </button>
       <div style={{ flex: 1, height: 8, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 2, overflow: 'hidden' }}>
         <div style={{ width: `${(lvl.qty / maxLvlQty) * 100}%`, height: '100%', backgroundColor: color, opacity: 0.35 }} />
       </div>
-      <span style={{ width: 56, textAlign: 'right', color: '#94a3b8' }}>{lvl.qty.toLocaleString()}</span>
+      <span style={{ width: 56, textAlign: 'right', color: '#a5b4cb' }}>{lvl.qty.toLocaleString()}</span>
     </div>
   );
 
-  /** 可点击的代码标签：页内选中行情 + 保留详情页入口 */
+  /** 可点击的代码标签：页内选中行情 + 保留详情页入口（原生按钮：键盘可 Tab / Enter 触发） */
   const CodeTag = ({ code, label }: { code: string; label?: string }) => (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-      <span
-        style={{ color: selectedSymbol === code ? '#60a5fa' : '#93c5fd', cursor: 'pointer', fontWeight: 600 }}
+      <button
+        type="button"
+        style={{ ...LINK_BTN, color: selectedSymbol === code ? '#60a5fa' : '#93c5fd', fontWeight: 600 }}
         onClick={() => setSelectedSymbol(code)}
         title="点击查看实时行情"
+        aria-current={selectedSymbol === code ? 'true' : undefined}
       >
         {code}
-      </span>
-      <span
-        style={{ color: '#475569', cursor: 'pointer', fontSize: 11 }}
+      </button>
+      <button
+        type="button"
+        style={{ ...LINK_BTN, color: '#7c8ba1', fontSize: 11 }}
         onClick={() => navigate(`/stock/${code}`)}
         title="打开量化看板详情页"
+        aria-label={`打开 ${code} 详情页`}
       >
         ↗
-      </span>
-      {label ? <span style={{ color: '#64748b' }}>{label}</span> : null}
+      </button>
+      {label ? <span style={{ color: '#7c8ba1' }}>{label}</span> : null}
     </span>
   );
 
   const stats = account
     ? [
-        { label: '总资产', value: `¥${fmtMoney(account.totalAssets)}`, color: '#e2e8f0' },
-        { label: '可用现金', value: `¥${fmtMoney(account.cash)}`, color: '#e2e8f0' },
-        { label: '持仓市值', value: `¥${fmtMoney(account.marketValue)}`, color: '#e2e8f0' },
+        { label: '总资产', value: `¥${fmtMoney(account.totalAssets)}`, color: '#eef2f8' },
+        { label: '可用现金', value: `¥${fmtMoney(account.cash)}`, color: '#eef2f8' },
+        { label: '持仓市值', value: `¥${fmtMoney(account.marketValue)}`, color: '#eef2f8' },
         {
           label: '累计盈亏',
           value: `${account.totalPnl >= 0 ? '+' : ''}${fmtMoney(account.totalPnl)}（${account.totalPnlPct >= 0 ? '+' : ''}${account.totalPnlPct}%）`,
@@ -495,11 +614,12 @@ export default function PaperTradingPage() {
     <div style={{ ...theme.page }}>
       {/* 顶部导航（全站统一） */}
 
-      <div style={{ padding: '20px 24px' }}>
-      {/* 页面标题行 */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '18px 0 0' }}>
+      {/* 页面留白与全站一致（theme.pageWrap）；窄屏不再被 24px 边距挤占 */}
+      <div style={theme.pageWrap}>
+      {/* 页面标题行：窄屏允许换行，副标题与状态徽章不互相挤压 */}
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 12px', margin: '18px 0 0' }}>
         <h1 style={{ fontSize: '20px', margin: 0 }}>💰 模拟交易</h1>
-        <span style={{ fontSize: '12px', color: '#64748b' }}>
+        <span style={{ fontSize: '12px', color: '#7c8ba1' }}>
           {/* 2026-10-23：原文案漏了过户费（万0.1 双边），与 fees.cjs 不一致 */}
           100 万虚拟资金 · 真实行情撮合 · 佣金万2.5（最低5元）+ 卖出印花税万5 + 过户费万0.1（双边）· 数据 10 秒刷新
         </span>
@@ -509,7 +629,7 @@ export default function PaperTradingPage() {
             marginLeft: 'auto',
             fontSize: '13px',
             fontWeight: 600,
-            color: mktStatus.open ? '#ef4444' : '#94a3b8',
+            color: mktStatus.open ? '#ef4444' : '#a5b4cb',
             backgroundColor: 'rgba(255,255,255,0.04)',
             border: '1px solid #1e293b',
             padding: '4px 12px',
@@ -521,12 +641,14 @@ export default function PaperTradingPage() {
       </div>
 
       {error && (
-        <div style={{ ...CARD, borderColor: '#7f1d1d', marginBottom: '16px', color: '#f87171' }}>
+        <div role="alert" style={{ ...CARD, borderColor: '#7f1d1d', marginBottom: '16px', color: '#f87171' }}>
           ⚠️ {error}
         </div>
       )}
       {msg && (
         <div
+          // 操作反馈：失败用 alert（读屏立即播报），成功用 status（不打断）
+          role={msg.ok ? 'status' : 'alert'}
           style={{
             ...CARD,
             borderColor: msg.ok ? '#166534' : '#7f1d1d',
@@ -540,6 +662,7 @@ export default function PaperTradingPage() {
       )}
       {alertNotice && (
         <div
+          role="status"
           style={{
             ...CARD,
             borderColor: '#a16207',
@@ -555,6 +678,7 @@ export default function PaperTradingPage() {
           <button
             onClick={() => setAlertNotice(null)}
             title="知道了"
+            aria-label="关闭告警提醒"
             style={{ background: 'none', border: 'none', color: '#a16207', cursor: 'pointer', fontSize: 14, padding: 0, flexShrink: 0 }}
           >
             ✕
@@ -562,12 +686,22 @@ export default function PaperTradingPage() {
         </div>
       )}
 
-      {/* 账户总览 */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+      {/* 账户总览（首屏请求返回前用占位卡撑住版面：既不误显示"暂无"，也避免数据到达时整页跳动） */}
+      <div
+        role="status"
+        aria-busy={!loaded}
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '16px' }}
+      >
         {stats.map((s) => (
           <div key={s.label} style={CARD}>
-            <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '6px' }}>{s.label}</div>
+            <div style={{ fontSize: '12px', color: '#7c8ba1', marginBottom: '6px' }}>{s.label}</div>
             <div style={{ fontSize: '18px', fontWeight: 700, color: s.color }}>{s.value}</div>
+          </div>
+        ))}
+        {!loaded && !account && STAT_LABELS.map((label, i) => (
+          <div key={label} style={CARD}>
+            <div style={{ fontSize: '12px', color: '#7c8ba1', marginBottom: '6px' }}>{label}</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#a5b4cb' }}>{i === 0 ? '加载中…' : '—'}</div>
           </div>
         ))}
       </div>
@@ -577,9 +711,10 @@ export default function PaperTradingPage() {
         <ExposurePanel />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: '16px', alignItems: 'start' }}>
+      {/* 固定侧栏 + 自适应主区；≤980px 自动折成单列（规则见 index.css 的 .dsh-split） */}
+      <div className="dsh-split" style={{ alignItems: 'start' }}>
         {/* 左列：下单 + 策略 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
           <div style={{ ...CARD, position: 'relative' }}>
             <div style={{ fontWeight: 700, marginBottom: '12px', display: 'flex', alignItems: 'center', gap: 8 }}>
               📝 下单
@@ -600,23 +735,46 @@ export default function PaperTradingPage() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ position: 'relative' }}>
-                <input style={{ ...INPUT, width: '100%', boxSizing: 'border-box' }} value={symbol} onChange={(e) => onSymbolInput(e.target.value)} placeholder="代码（如 sh600519 / AAPL）" />
+                <input
+                  style={{ ...INPUT, width: '100%', boxSizing: 'border-box' }}
+                  value={symbol}
+                  onChange={(e) => onSymbolInput(e.target.value)}
+                  onKeyDown={onSymbolKeyDown}
+                  // 失焦后延迟收起联想（150ms）：给选项的 onClick 留出触发时间。
+                  // 此前下拉只在"选中"或"输入不足 2 字"时才关，点页面别处会一直挂着。
+                  onBlur={() => {
+                    blurTimer.current = window.setTimeout(() => setSuggestions([]), 150);
+                  }}
+                  placeholder="代码（如 sh600519 / AAPL）"
+                  autoComplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={suggestions.length > 0}
+                  aria-controls="paper-symbol-suggest"
+                  aria-activedescendant={suggestIdx >= 0 ? `paper-suggest-${suggestIdx}` : undefined}
+                />
                 {suggestions.length > 0 && (
-                  <div style={{ position: 'absolute', top: '42px', left: 0, right: 0, zIndex: 20, backgroundColor: '#111827', border: '1px solid #334155', borderRadius: '8px', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
-                    {suggestions.map((s) => (
+                  <div
+                    id="paper-symbol-suggest"
+                    role="listbox"
+                    aria-label="代码联想"
+                    style={{ position: 'absolute', top: '42px', left: 0, right: 0, zIndex: 20, backgroundColor: '#111827', border: '1px solid #334155', borderRadius: '8px', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}
+                  >
+                    {suggestions.map((s, i) => (
                       <div
                         key={`${s.market}-${s.code}`}
-                        style={{ padding: '8px 12px', fontSize: '13px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between' }}
-                        onClick={() => {
-                          setSymbol(s.code);
-                          setName(s.name);
-                          setSuggestions([]);
-                        }}
-                        onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.backgroundColor = '#1e293b'; }}
-                        onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.backgroundColor = 'transparent'; }}
+                        id={`paper-suggest-${i}`}
+                        role="option"
+                        aria-selected={suggestIdx === i}
+                        className="dsh-option"
+                        style={{ padding: '8px 12px', fontSize: '13px', display: 'flex', justifyContent: 'space-between' }}
+                        // 按下时不夺焦点：输入框不失焦，列表不会在点击生效前被收起
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => pickSuggestion(s)}
+                        onMouseEnter={() => setSuggestIdx(i)}
                       >
-                        <span style={{ color: '#e2e8f0' }}>{s.name}</span>
-                        <span style={{ color: '#64748b' }}>{s.code}</span>
+                        <span style={{ color: '#eef2f8' }}>{s.name}</span>
+                        <span style={{ color: '#7c8ba1' }}>{s.code}</span>
                       </div>
                     ))}
                   </div>
@@ -627,6 +785,8 @@ export default function PaperTradingPage() {
                 {(['buy', 'sell'] as const).map((s) => (
                   <button
                     key={s}
+                    type="button"
+                    aria-pressed={side === s}
                     style={{ ...BTN(side === s ? (s === 'buy' ? '#16a34a' : '#dc2626') : '#1e293b'), flex: 1 }}
                     onClick={() => setSide(s)}
                   >
@@ -638,6 +798,8 @@ export default function PaperTradingPage() {
                 {(['market', 'limit'] as const).map((t) => (
                   <button
                     key={t}
+                    type="button"
+                    aria-pressed={type === t}
                     style={{ ...BTN(type === t ? '#2563eb' : '#1e293b'), flex: 1, fontWeight: 500 }}
                     onClick={() => setType(t)}
                   >
@@ -655,7 +817,8 @@ export default function PaperTradingPage() {
                 ].map((b) => (
                   <button
                     key={b.label}
-                    style={{ flex: 1, padding: '6px 0', fontSize: '11px', color: '#93c5fd', backgroundColor: 'rgba(96,165,250,0.08)', border: '1px solid rgba(96,165,250,0.3)', borderRadius: 6, cursor: 'pointer' }}
+                    type="button"
+                    style={{ flex: 1, padding: '6px 0', fontSize: '11px', color: '#93c5fd', backgroundColor: 'rgba(96,165,250,0.08)', border: '1px solid rgba(96,165,250,0.3)', borderRadius: 6, cursor: refPrice ? 'pointer' : 'not-allowed', opacity: refPrice ? 1 : 0.5 }}
                     onClick={() => { if (b.q > 0) setQty(b.q); }}
                     disabled={!refPrice}
                   >
@@ -664,7 +827,7 @@ export default function PaperTradingPage() {
                 ))}
               </div>
               {refPrice && (
-                <div style={{ fontSize: '11px', color: '#475569' }}>
+                <div style={{ fontSize: '11px', color: '#7c8ba1' }}>
                   参考价 {refPrice.toFixed(2)} · 最大可买 <b style={{ color: '#93c5fd' }}>{maxByRisk.toLocaleString()}</b> 股（单笔 ≤ 总资产20%{isCNLot ? ' · 100股整手' : ''}）
                 </div>
               )}
@@ -705,14 +868,14 @@ export default function PaperTradingPage() {
                   ⚪ {mktStatus.label}：市价单无法成交；可点上方按钮一键转隔夜限价单，或手动切换「限价单」并填写价格。
                 </div>
               )}
-              <div style={{ fontSize: '11px', color: '#475569' }}>
+              <div style={{ fontSize: '11px', color: '#7c8ba1' }}>
                 市价单仅在连续竞价时段成交；限价单随时可挂（隔夜委托）、时段内每 5 秒撮合。A股 T+1：当日买入次日方可卖出；限价超出涨跌停板的委托无效。
               </div>
 
               {/* 五档盘口（仅 A 股提供） */}
               {quote?.bids?.length && quote?.asks?.length ? (
                 <div style={{ marginTop: 12 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#64748b', marginBottom: 4 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#7c8ba1', marginBottom: 4 }}>
                     <span>五档盘口{quote.quoteTime ? ` · ${quote.quoteTime}` : ''}</span>
                     <span>点价格填限价</span>
                   </div>
@@ -721,7 +884,7 @@ export default function PaperTradingPage() {
                   ))}
                   <div
                     style={{
-                      display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#64748b',
+                      display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#7c8ba1',
                       padding: '3px 0', borderTop: '1px dashed #1e293b', borderBottom: '1px dashed #1e293b', margin: '3px 0',
                     }}
                   >
@@ -741,7 +904,7 @@ export default function PaperTradingPage() {
                 </div>
               ) : (
                 quote && selectedSymbol && (
-                  <div style={{ marginTop: 10, fontSize: '11px', color: '#475569' }}>
+                  <div style={{ marginTop: 10, fontSize: '11px', color: '#7c8ba1' }}>
                     当前市场（{detectMarket(selectedSymbol)}）无五档盘口数据
                   </div>
                 )
@@ -766,7 +929,7 @@ export default function PaperTradingPage() {
               </div>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {stDef.params.map((p) => (
-                  <label key={p} style={{ fontSize: '11px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <label key={p} style={{ fontSize: '11px', color: '#7c8ba1', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     {p}
                     <input
                       style={{ ...INPUT, width: '70px', padding: '6px 8px' }}
@@ -792,9 +955,15 @@ export default function PaperTradingPage() {
                           </button>
                         )}
                       </div>
-                      <div style={{ color: '#94a3b8', marginTop: '4px' }}>{s.lastSignal}{s.error ? `（异常：${s.error}）` : ''}</div>
+                      <div style={{ color: '#a5b4cb', marginTop: '4px' }}>{s.lastSignal}{s.error ? `（异常：${s.error}）` : ''}</div>
                     </div>
                   ))}
+                </div>
+              )}
+              {/* 附属接口失败必须显形：否则用户把"加载失败"读成"没有策略在跑" */}
+              {subFail.strategies && (
+                <div role="status" style={{ fontSize: 11, color: '#f59e0b' }}>
+                  ⚠️ 策略列表加载失败（不影响下单与持仓；10 秒后自动重试）
                 </div>
               )}
             </div>
@@ -812,19 +981,24 @@ export default function PaperTradingPage() {
                 </select>
                 <input style={{ ...INPUT, width: 84 }} type="number" min={0} value={alPrice} onChange={(e) => setAlPrice(e.target.value)} placeholder="价格" />
               </div>
-              <button style={BTN('#2563eb')} onClick={addAlert} disabled={!alSymbol.trim() || !(Number(alPrice) > 0)}>
+              <button
+                type="button"
+                style={{ ...BTN('#2563eb'), ...(!alSymbol.trim() || !(Number(alPrice) > 0) ? BTN_DISABLED : {}) }}
+                onClick={addAlert}
+                disabled={!alSymbol.trim() || !(Number(alPrice) > 0)}
+              >
                 添加告警
               </button>
               {alertList.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                   {alertList.map((a) => (
                     <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, backgroundColor: '#0d1322', border: '1px solid #1e293b', borderRadius: 8, padding: '6px 10px' }}>
-                      <span style={{ color: '#e2e8f0', fontWeight: 600 }}>{a.name || a.symbol}</span>
-                      <span style={{ color: '#64748b' }}>{a.symbol}</span>
+                      <span style={{ color: '#eef2f8', fontWeight: 600 }}>{a.name || a.symbol}</span>
+                      <span style={{ color: '#7c8ba1' }}>{a.symbol}</span>
                       <span style={{ color: a.condition === 'above' ? '#f87171' : '#4ade80', fontFamily: 'Consolas, monospace' }}>
                         {a.condition === 'above' ? '≥' : '≤'} {a.price}
                       </span>
-                      {a.triggeredAt ? <span style={{ color: '#facc15' }}>✓ 已触发</span> : <span style={{ color: '#475569' }}>监控中</span>}
+                      {a.triggeredAt ? <span style={{ color: '#facc15' }}>✓ 已触发</span> : <span style={{ color: '#7c8ba1' }}>监控中</span>}
                       <button style={{ ...BTN('#334155'), padding: '2px 8px', fontSize: 11, marginLeft: 'auto' }} onClick={() => removeAlert(a.id)}>
                         删除
                       </button>
@@ -843,22 +1017,27 @@ export default function PaperTradingPage() {
                   {triggeredList.map((t) => (
                     <div key={t.id} style={{ fontSize: 12, color: '#fca5a5', backgroundColor: 'rgba(248,113,113,0.06)', border: '1px solid rgba(248,113,113,0.25)', borderRadius: 8, padding: '6px 10px' }}>
                       {t.name || t.symbol} {t.condition === 'above' ? '≥' : '≤'} {t.price} → 触发价 <b>{t.triggeredPrice}</b>
-                      <span style={{ color: '#64748b', marginLeft: 6 }}>{fmtShort(t.at)}</span>
+                      <span style={{ color: '#7c8ba1', marginLeft: 6 }}>{fmtShort(t.at)}</span>
                     </div>
                   ))}
                 </div>
               )}
-              {alertList.length === 0 && triggeredList.length === 0 && (
-                <div style={{ fontSize: 11, color: '#475569' }}>
-                  示例：设置「贵州茅台 高于 1350」，盘中价格到达即在页顶提醒（持久化，重启不丢）。
-                </div>
-              )}
+              {alertList.length === 0 && triggeredList.length === 0 &&
+                (subFail.alerts ? (
+                  <div role="status" style={{ fontSize: 11, color: '#f59e0b' }}>
+                    ⚠️ 告警列表加载失败（不影响下单与持仓；10 秒后自动重试）
+                  </div>
+                ) : (
+                  <div style={{ fontSize: 11, color: '#7c8ba1' }}>
+                    示例：设置「贵州茅台 高于 1350」，盘中价格到达即在页顶提醒（持久化，重启不丢）。
+                  </div>
+                ))}
             </div>
           </div>
         </div>
 
         {/* 右列：行情面板 + 净值 + 持仓 + 委托 + 日志 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
           {/* 行情联动面板 */}
           <div style={CARD}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -879,10 +1058,10 @@ export default function PaperTradingPage() {
                   模拟成交
                 </span>
               </span>
-              {selectedSymbol && quoteLoading && <span style={{ fontSize: '11px', color: '#64748b' }}>刷新中…</span>}
+              {selectedSymbol && quoteLoading && <span style={{ fontSize: '11px', color: '#7c8ba1' }}>刷新中…</span>}
             </div>
             {!selectedSymbol ? (
-              <div style={{ color: '#475569', fontSize: '13px', padding: '20px 0', textAlign: 'center' }}>
+              <div style={{ color: '#7c8ba1', fontSize: '13px', padding: '20px 0', textAlign: 'center' }}>
                 点击持仓、委托记录中的任意股票代码，在此查看实时行情（报价 / 分时 / 日K）
               </div>
             ) : (
@@ -890,7 +1069,7 @@ export default function PaperTradingPage() {
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
                   <span style={{ fontSize: '16px', fontWeight: 700 }}>
                     {quote?.name || selectedSymbol}
-                    <span style={{ color: '#64748b', fontSize: '12px', marginLeft: 6 }}>{selectedSymbol}</span>
+                    <span style={{ color: '#7c8ba1', fontSize: '12px', marginLeft: 6 }}>{selectedSymbol}</span>
                   </span>
                   <span style={{ fontSize: '26px', fontWeight: 700, color: pctColor(quote ? quote.changePercent : null) }}>
                     {quote ? quote.price.toFixed(2) : '--'}
@@ -922,7 +1101,7 @@ export default function PaperTradingPage() {
                   </button>
                 </div>
                 {quote && (
-                  <div style={{ display: 'flex', gap: '18px', fontSize: '12px', color: '#94a3b8', margin: '10px 0 4px', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: '18px', fontSize: '12px', color: '#a5b4cb', margin: '10px 0 4px', flexWrap: 'wrap' }}>
                     <span>今开 {quote.open ?? '--'}</span>
                     <span>最高 <span style={{ color: '#ef4444' }}>{quote.high ?? '--'}</span></span>
                     <span>最低 <span style={{ color: '#22c55e' }}>{quote.low ?? '--'}</span></span>
@@ -945,13 +1124,14 @@ export default function PaperTradingPage() {
                     ⚪ {mktStatus.label} —— {mktStatus.detail}
                   </div>
                 )}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '10px' }}>
-                  <div>
-                    <div style={{ fontSize: '12px', color: '#64748b', marginBottom: 4 }}>当日分时</div>
+                {/* 分时 / 日K 并排；≤980px 折成上下两行（见 index.css 的 .dsh-split-even） */}
+                <div className="dsh-split-even" style={{ marginTop: '10px' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '12px', color: '#7c8ba1', marginBottom: 4 }}>当日分时</div>
                     <div ref={intradayRef} style={{ height: '190px' }} />
                   </div>
-                  <div>
-                    <div style={{ fontSize: '12px', color: '#64748b', marginBottom: 4 }}>日 K（近 120 日，红涨绿跌）</div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '12px', color: '#7c8ba1', marginBottom: 4 }}>日 K（近 120 日，红涨绿跌）</div>
                     <div ref={dailyRef} style={{ height: '190px' }} />
                   </div>
                 </div>
@@ -966,7 +1146,8 @@ export default function PaperTradingPage() {
 
           <div style={CARD}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-              <span style={{ fontWeight: 700 }}>💼 持仓（{account?.positions.length ?? 0}）</span>
+              {/* 账户未返回前不显示「（0）」：0 是"确实没有"，而不是"还不知道" */}
+              <span style={{ fontWeight: 700 }}>💼 持仓{account ? `（${account.positions.length}）` : ''}</span>
               <button
                 style={{ ...BTN('#7f1d1d'), padding: '6px 12px', fontSize: '11px' }}
                 onClick={() => {
@@ -979,9 +1160,11 @@ export default function PaperTradingPage() {
               </button>
             </div>
             {account && account.positions.length > 0 ? (
+              // 9 列宽表：窄屏在卡片内横向滚动，而不是把整页撑出视口
+              <div className="dsh-table-wrap">
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                 <thead>
-                  <tr style={{ color: '#64748b', fontSize: '12px' }}>
+                  <tr style={{ color: '#7c8ba1', fontSize: '12px' }}>
                     {['代码', '名称', '数量', '可卖', '成本', '现价', '市值', '浮动盈亏', ''].map((h) => (
                       <th key={h} style={{ textAlign: 'left', padding: '6px 8px', fontWeight: 500 }}>{h}</th>
                     ))}
@@ -996,7 +1179,7 @@ export default function PaperTradingPage() {
                       <td style={{ padding: '8px' }}><CodeTag code={p.symbol} /></td>
                       <td style={{ padding: '8px' }}>{p.name}</td>
                       <td style={{ padding: '8px' }}>{p.qty}</td>
-                      <td style={{ padding: '8px', color: (p.sellableQty ?? p.qty) < p.qty ? '#f59e0b' : '#94a3b8' }} title={(p.t1Locked ?? 0) > 0 ? `A股 T+1：今日买入的 ${p.t1Locked} 股当日不可卖` : undefined}>
+                      <td style={{ padding: '8px', color: (p.sellableQty ?? p.qty) < p.qty ? '#f59e0b' : '#a5b4cb' }} title={(p.t1Locked ?? 0) > 0 ? `A股 T+1：今日买入的 ${p.t1Locked} 股当日不可卖` : undefined}>
                         {p.sellableQty ?? p.qty}{(p.t1Locked ?? 0) > 0 ? ' 🔒' : ''}
                       </td>
                       <td style={{ padding: '8px' }}>{p.avgCost}</td>
@@ -1023,8 +1206,13 @@ export default function PaperTradingPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
+            ) : !loaded && !error ? (
+              <div role="status" style={{ color: '#a5b4cb', fontSize: '13px', padding: '12px 0' }}>持仓加载中…</div>
+            ) : !account ? (
+              <div style={{ color: '#f87171', fontSize: '13px', padding: '12px 0' }}>账户数据未能加载——原因见页顶提示，稍后自动重试。</div>
             ) : (
-              <div style={{ color: '#475569', fontSize: '13px', padding: '12px 0' }}>暂无持仓——用左侧表单买入第一笔吧。</div>
+              <div style={{ color: '#7c8ba1', fontSize: '13px', padding: '12px 0' }}>暂无持仓——用上方表单买入第一笔吧。</div>
             )}
           </div>
 
@@ -1041,18 +1229,20 @@ export default function PaperTradingPage() {
               )}
             </div>
             {account && account.orders.length > 0 ? (
+              // 委托行由多个定宽字段组成（约 640px）：窄屏让卡片内横向滚动，而不是把字段挤到互相换行
+              <div className="dsh-table-wrap">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '300px', overflowY: 'auto' }}>
                 {account.orders.slice(0, 30).map((o: PaperOrder) => {
-                  const st = STATUS_LABEL[o.status] ?? { text: o.status, color: '#94a3b8' };
+                  const st = STATUS_LABEL[o.status] ?? { text: o.status, color: '#a5b4cb' };
                   return (
-                    <div key={o.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', backgroundColor: '#0d1322', borderRadius: '8px', padding: '8px 10px' }}>
+                    <div key={o.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', backgroundColor: '#0d1322', borderRadius: '8px', padding: '8px 10px', minWidth: 640 }}>
                       <span style={{ color: o.side === 'buy' ? '#4ade80' : '#f87171', fontWeight: 700, width: 32 }}>{o.side === 'buy' ? '买' : '卖'}</span>
                       <span style={{ width: 110 }}><CodeTag code={o.symbol} /></span>
                       <span style={{ width: 70 }}>{o.qty} 股</span>
                       <span style={{ width: 130 }}>
                         {o.type === 'limit' ? `限价 ${o.limitPrice}` : '市价'}
                         {o.status === 'resting' && o.validUntil && (
-                          <span style={{ color: '#64748b', fontSize: 10 }}> · GFD 至 {o.validUntil.slice(5)}</span>
+                          <span style={{ color: '#7c8ba1', fontSize: 10 }}> · GFD 至 {o.validUntil.slice(5)}</span>
                         )}
                       </span>
                       <span style={{ width: 80 }}>{o.avgFillPrice != null ? `@ ${o.avgFillPrice}` : ''}</span>
@@ -1063,23 +1253,35 @@ export default function PaperTradingPage() {
                           撤单
                         </button>
                       )}
-                      <span style={{ color: '#475569', marginLeft: 'auto' }}>{fmtShort(o.createdAt)}</span>
+                      <span style={{ color: '#7c8ba1', marginLeft: 'auto' }}>{fmtShort(o.createdAt)}</span>
                     </div>
                   );
                 })}
               </div>
+              </div>
+            ) : !loaded && !error ? (
+              <div role="status" style={{ color: '#a5b4cb', fontSize: '13px' }}>委托记录加载中…</div>
+            ) : !account ? (
+              <div style={{ color: '#f87171', fontSize: '13px' }}>委托记录未能加载——原因见页顶提示，稍后自动重试。</div>
             ) : (
-              <div style={{ color: '#475569', fontSize: '13px' }}>暂无委托记录。</div>
+              <div style={{ color: '#7c8ba1', fontSize: '13px' }}>暂无委托记录。</div>
             )}
           </div>
 
           <div style={CARD}>
             <div style={{ fontWeight: 700, marginBottom: '10px' }}>🧾 交易日志</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '200px', overflowY: 'auto', fontSize: '12px', color: '#94a3b8' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '200px', overflowY: 'auto', fontSize: '12px', color: '#a5b4cb' }}>
               {logs.map((l, i) => (
                 <div key={i}>{fmtShort(l.t)} — {l.msg}</div>
               ))}
-              {logs.length === 0 && <div style={{ color: '#475569' }}>暂无日志。</div>}
+              {logs.length === 0 &&
+                (subFail.logs ? (
+                  <div role="status" style={{ color: '#f59e0b' }}>⚠️ 日志加载失败（不影响下单与持仓；10 秒后自动重试）</div>
+                ) : (
+                  <div role={loaded || error ? undefined : 'status'} style={{ color: '#7c8ba1' }}>
+                    {!loaded && !error ? '日志加载中…' : '暂无日志。'}
+                  </div>
+                ))}
             </div>
           </div>
         </div>
@@ -1092,13 +1294,13 @@ export default function PaperTradingPage() {
           padding: '12px 16px',
           fontSize: '12px',
           lineHeight: 1.8,
-          color: '#64748b',
+          color: '#7c8ba1',
           backgroundColor: 'rgba(17,24,39,0.4)',
           border: '1px solid #1e293b',
           borderRadius: '10px',
         }}
       >
-        ⚠️ 免责声明：本页面为模拟交易功能，账户内全部资金均为<b style={{ color: '#94a3b8' }}>虚拟资金</b>，不涉及任何真实货币或证券；撮合基于公开行情数据的延迟快照，成交结果不代表真实市场可成交价格。页面展示的所有数据、AI 分析与策略信号仅用于技术学习与研究，<b style={{ color: '#94a3b8' }}>不构成任何投资建议或收益承诺</b>，据此操作、风险自负。市场有风险，投资需谨慎。
+        ⚠️ 免责声明：本页面为模拟交易功能，账户内全部资金均为<b style={{ color: '#a5b4cb' }}>虚拟资金</b>，不涉及任何真实货币或证券；撮合基于公开行情数据的延迟快照，成交结果不代表真实市场可成交价格。页面展示的所有数据、AI 分析与策略信号仅用于技术学习与研究，<b style={{ color: '#a5b4cb' }}>不构成任何投资建议或收益承诺</b>，据此操作、风险自负。市场有风险，投资需谨慎。
       </div>
       </div>
     </div>

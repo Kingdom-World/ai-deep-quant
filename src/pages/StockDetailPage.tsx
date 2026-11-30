@@ -617,13 +617,13 @@ export default function StockDetailPage() {
       name: p.name,
       coord: [p.index, p.price] as [number, number],
       value: p.name,
-      itemStyle: { color: PATTERN_COLORS[p.type] ?? '#94a3b8' },
+      itemStyle: { color: PATTERN_COLORS[p.type] ?? '#a5b4cb' },
       label: {
         formatter: p.name,
         fontSize: 11,
         fontWeight: 'bold' as const,
         color: '#0a0e17',
-        backgroundColor: PATTERN_COLORS[p.type] ?? '#94a3b8',
+        backgroundColor: PATTERN_COLORS[p.type] ?? '#a5b4cb',
         padding: [2, 6],
         borderRadius: 4,
       },
@@ -637,7 +637,7 @@ export default function StockDetailPage() {
         text: `📈 ${displaySymbol} ${periodInfo?.title ?? '日线'} K线 · ${ADJUST_LABEL[adjustMode] ?? '前复权'}`,
         left: 'center',
         top: 0,
-        textStyle: { fontSize: 14, fontWeight: 600, color: '#e2e8f0' },
+        textStyle: { fontSize: 14, fontWeight: 600, color: '#eef2f8' },
       },
       tooltip: {
         trigger: 'axis',
@@ -650,7 +650,7 @@ export default function StockDetailPage() {
         borderColor: 'rgba(96,165,250,0.35)',
         borderWidth: 1,
         padding: [8, 12],
-        textStyle: { color: '#e2e8f0', fontSize: 12 },
+        textStyle: { color: '#eef2f8', fontSize: 12 },
         formatter: (params: any) => {
           const list = Array.isArray(params) ? params : [params];
           const candle = list.find((p: any) => p.seriesType === 'candlestick');
@@ -696,7 +696,7 @@ export default function StockDetailPage() {
       },
       axisPointer: {
         link: [{ xAxisIndex: 'all' }],
-        label: { backgroundColor: '#1e293b', color: '#e2e8f0', fontSize: 10 },
+        label: { backgroundColor: '#1e293b', color: '#eef2f8', fontSize: 10 },
       },
       legend: {
         data: [
@@ -706,7 +706,7 @@ export default function StockDetailPage() {
         ],
         top: 22,
         left: 'center',
-        textStyle: { color: '#94a3b8', fontSize: 11 },
+        textStyle: { color: '#a5b4cb', fontSize: 11 },
         itemWidth: 14,
         itemHeight: 8,
       },
@@ -721,7 +721,7 @@ export default function StockDetailPage() {
           data: labels,
           gridIndex: 0,
           axisLine: { show: false },
-          axisLabel: { fontSize: 10, color: '#64748b', interval: 'auto' },
+          axisLabel: { fontSize: 10, color: '#7c8ba1', interval: 'auto' },
         },
         {
           type: 'category',
@@ -746,23 +746,23 @@ export default function StockDetailPage() {
           gridIndex: 0,
           scale: true,
           axisLine: { show: false },
-          axisLabel: { formatter: `${CURRENCY}{value}`, fontSize: 10, color: '#64748b' },
+          axisLabel: { formatter: `${CURRENCY}{value}`, fontSize: 10, color: '#7c8ba1' },
           splitLine: { lineStyle: { color: '#1e293b', type: 'dashed' as const } },
           // 十字光标价格读数（TradingView 式轴标签）
-          axisPointer: { label: { show: true, backgroundColor: '#1e293b', color: '#e2e8f0', fontSize: 10, formatter: (p: any) => `${CURRENCY}${Number(p.value).toFixed(2)}` } },
+          axisPointer: { label: { show: true, backgroundColor: '#1e293b', color: '#eef2f8', fontSize: 10, formatter: (p: any) => `${CURRENCY}${Number(p.value).toFixed(2)}` } },
         },
         {
           type: 'value',
           gridIndex: 1,
           axisLine: { show: false },
-          axisLabel: { formatter: (v: number) => formatVolume(v), fontSize: 9, color: '#475569' },
+          axisLabel: { formatter: (v: number) => formatVolume(v), fontSize: 9, color: '#7c8ba1' },
           splitLine: { show: false },
         },
         {
           type: 'value',
           gridIndex: 2,
           axisLine: { show: false },
-          axisLabel: { fontSize: 9, color: '#475569' },
+          axisLabel: { fontSize: 9, color: '#7c8ba1' },
           splitLine: { show: false },
         },
       ],
@@ -779,7 +779,7 @@ export default function StockDetailPage() {
           borderColor: '#1e293b',
           fillerColor: 'rgba(59, 130, 246, 0.2)',
           handleStyle: { color: '#3b82f6' },
-          textStyle: { color: '#64748b', fontSize: 9 },
+          textStyle: { color: '#7c8ba1', fontSize: 9 },
         },
       ],
       series: [
@@ -891,7 +891,7 @@ export default function StockDetailPage() {
                     silent: true,
                     symbol: 'none',
                     label: { show: false },
-                    lineStyle: { color: '#475569', type: 'dashed' as const },
+                    lineStyle: { color: '#7c8ba1', type: 'dashed' as const },
                     data: [{ yAxis: 70 }, { yAxis: 30 }],
                   },
                 },
@@ -956,7 +956,7 @@ export default function StockDetailPage() {
         text: `⚡ ${displaySymbol} ${periodTitle} K线 · 共 ${pts.length} 根 · ${pts[0].date.slice(0, 10)} ~ ${pts[pts.length - 1].date.slice(0, 10)}`,
         left: 'center',
         top: 0,
-        textStyle: { fontSize: 12, fontWeight: 600, color: '#94a3b8' },
+        textStyle: { fontSize: 12, fontWeight: 600, color: '#a5b4cb' },
       },
       tooltip: {
         trigger: 'axis',
@@ -966,7 +966,7 @@ export default function StockDetailPage() {
         extraCssText: 'max-width: min(320px, 90vw); white-space: normal;',
         backgroundColor: 'rgba(13, 19, 34, 0.92)',
         borderColor: '#334155',
-        textStyle: { color: '#e2e8f0', fontSize: 12 },
+        textStyle: { color: '#eef2f8', fontSize: 12 },
         formatter: (params: any) => {
           const list = Array.isArray(params) ? params : [params];
           const candle = list.find((p: any) => p.seriesType === 'candlestick');
@@ -986,7 +986,7 @@ export default function StockDetailPage() {
         data: ['MA5', 'MA10', 'MA20'],
         top: 20,
         left: 'center',
-        textStyle: { color: '#94a3b8', fontSize: 10 },
+        textStyle: { color: '#a5b4cb', fontSize: 10 },
         itemWidth: 12,
         itemHeight: 6,
       },
@@ -1001,7 +1001,7 @@ export default function StockDetailPage() {
           gridIndex: 0,
           boundaryGap: true,
           axisLine: { show: false },
-          axisLabel: { fontSize: 9, color: '#64748b', interval: 'auto', hideOverlap: true },
+          axisLabel: { fontSize: 9, color: '#7c8ba1', interval: 'auto', hideOverlap: true },
         },
         {
           type: 'category',
@@ -1019,14 +1019,14 @@ export default function StockDetailPage() {
           gridIndex: 0,
           scale: true,
           axisLine: { show: false },
-          axisLabel: { formatter: `${CURRENCY}{value}`, fontSize: 9, color: '#64748b' },
+          axisLabel: { formatter: `${CURRENCY}{value}`, fontSize: 9, color: '#7c8ba1' },
           splitLine: { lineStyle: { color: '#1e293b', type: 'dashed' as const } },
         },
         {
           type: 'value',
           gridIndex: 1,
           axisLine: { show: false },
-          axisLabel: { formatter: (v: number) => formatVolume(v), fontSize: 8, color: '#475569' },
+          axisLabel: { formatter: (v: number) => formatVolume(v), fontSize: 8, color: '#7c8ba1' },
           splitLine: { show: false },
         },
       ],
@@ -1041,7 +1041,7 @@ export default function StockDetailPage() {
           borderColor: '#1e293b',
           fillerColor: 'rgba(14, 165, 233, 0.18)',
           handleStyle: { color: '#0ea5e9' },
-          textStyle: { color: '#64748b', fontSize: 8 },
+          textStyle: { color: '#7c8ba1', fontSize: 8 },
           showDetail: false,
         },
       ],
@@ -1212,7 +1212,7 @@ export default function StockDetailPage() {
         data: showTimeAxis ? labels : data.map((_, i) => i),
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { fontSize: 9, color: '#64748b', interval: axisInterval, hideOverlap: true },
+        axisLabel: { fontSize: 9, color: '#7c8ba1', interval: axisInterval, hideOverlap: true },
       },
       yAxis: {
         type: 'value',
@@ -1260,10 +1260,10 @@ export default function StockDetailPage() {
 
   /** RSI 配色：>70 超买红，<30 超卖绿，其余正常 */
   const rsiColor = (value: number | null) => {
-    if (value === null) return '#64748b';
+    if (value === null) return '#7c8ba1';
     if (value > 70) return UP_COLOR;
     if (value < 30) return DOWN_COLOR;
-    return '#94a3b8';
+    return '#a5b4cb';
   };
 
   // 个股资讯：经服务端匹配引擎打分后按相关度返回，只展示高置信部分
@@ -1340,6 +1340,9 @@ export default function StockDetailPage() {
   if (loading) {
     return (
       <div
+        role="status"
+        aria-busy="true"
+        aria-label={`正在加载 ${displaySymbol} 数据`}
         style={{
           display: 'flex',
           flexDirection: 'column',
@@ -1347,7 +1350,7 @@ export default function StockDetailPage() {
           alignItems: 'center',
           height: '100vh',
           backgroundColor: '#0a0e17',
-          color: '#94a3b8',
+          color: '#a5b4cb',
         }}
       >
         <div style={{ fontSize: '26px', marginBottom: '12px' }}>⏳</div>
@@ -1362,16 +1365,16 @@ export default function StockDetailPage() {
         style={{
           minHeight: '100vh',
           backgroundColor: '#0a0e17',
-          color: '#e2e8f0',
+          color: '#eef2f8',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <div style={{ padding: '40px', textAlign: 'center', maxWidth: '600px' }}>
+        <div role="alert" style={{ padding: '40px', textAlign: 'center', maxWidth: '600px' }}>
           <h2 style={{ color: '#f87171', marginTop: 0 }}>⚠️ 数据加载失败</h2>
-          <p style={{ color: '#94a3b8', margin: '16px 0' }}>{error}</p>
-          <p style={{ fontSize: '14px', color: '#64748b', marginBottom: '20px' }}>
+          <p style={{ color: '#a5b4cb', margin: '16px 0' }}>{error}</p>
+          <p style={{ fontSize: '14px', color: '#7c8ba1', marginBottom: '20px' }}>
             请检查：
             <br />
             1. 网络连接是否正常（可能需要科学上网）
@@ -1403,7 +1406,7 @@ export default function StockDetailPage() {
               style={{
                 padding: '10px 28px',
                 backgroundColor: '#1e293b',
-                color: '#e2e8f0',
+                color: '#eef2f8',
                 border: '1px solid #334155',
                 borderRadius: '8px',
                 cursor: 'pointer',
@@ -1447,7 +1450,7 @@ export default function StockDetailPage() {
                 marginLeft: '10px',
                 fontSize: '14px',
                 fontWeight: '500',
-                color: '#94a3b8',
+                color: '#a5b4cb',
                 backgroundColor: '#1e293b',
                 padding: '2px 10px',
                 borderRadius: '999px',
@@ -1457,7 +1460,7 @@ export default function StockDetailPage() {
             </span>
           )}
         </h1>
-        <span style={{ color: '#64748b', fontSize: '12px' }}>
+        <span style={{ color: '#7c8ba1', fontSize: '12px' }}>
           {marketLabel(market)} · 每 {pollInterval() / 1000} 秒自动更新 · 数据来源: 独立数据服务 (新浪/腾讯)
         </span>
         <span style={{ flex: 1 }} />
@@ -1473,7 +1476,7 @@ export default function StockDetailPage() {
             outline: 'none',
             background: '#111827',
             fontSize: '13px',
-            color: '#e2e8f0',
+            color: '#eef2f8',
             width: '210px',
             padding: '8px 12px',
             borderRadius: '8px',
@@ -1515,7 +1518,7 @@ export default function StockDetailPage() {
             padding: '8px 12px',
             fontSize: '13px',
             fontWeight: '600',
-            color: fav ? '#f59e0b' : '#94a3b8',
+            color: fav ? '#f59e0b' : '#a5b4cb',
             backgroundColor: fav ? 'rgba(245, 158, 11, 0.12)' : '#111827',
             border: fav ? '1px solid rgba(245, 158, 11, 0.4)' : '1px solid #334155',
             borderRadius: '8px',
@@ -1527,7 +1530,7 @@ export default function StockDetailPage() {
         </button>
       </div>
 
-      <main style={{ padding: '24px 20px 32px' }}>
+      <main style={theme.pageWrap}>
         {/* ── 价格横幅（同花顺式）：现价大字 + 关键指标横排 ── */}
         <div
           style={{
@@ -1541,7 +1544,7 @@ export default function StockDetailPage() {
           }}
         >
           <div style={{ minWidth: '160px' }}>
-            <div style={{ fontSize: '12px', color: '#64748b', marginBottom: 2 }}>
+            <div style={{ fontSize: '12px', color: '#7c8ba1', marginBottom: 2 }}>
               最新价{updateTime ? ` · ${updateTime}` : ''}
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
@@ -1570,15 +1573,15 @@ export default function StockDetailPage() {
             }}
           >
             {[
-              { label: '今开', value: lastBar ? formatCurrency(lastBar.open) : '--', color: '#e2e8f0' },
-              { label: '昨收', value: prevClose ? formatCurrency(prevClose) : '--', color: '#e2e8f0' },
+              { label: '今开', value: lastBar ? formatCurrency(lastBar.open) : '--', color: '#eef2f8' },
+              { label: '昨收', value: prevClose ? formatCurrency(prevClose) : '--', color: '#eef2f8' },
               { label: '最高', value: lastBar ? formatCurrency(lastBar.high) : '--', color: '#ef4444' },
               { label: '最低', value: lastBar ? formatCurrency(lastBar.low) : '--', color: '#22c55e' },
-              { label: '成交量', value: lastBar?.volume != null ? formatVolume(lastBar.volume) : '--', color: '#e2e8f0' },
+              { label: '成交量', value: lastBar?.volume != null ? formatVolume(lastBar.volume) : '--', color: '#eef2f8' },
               { label: `近${HISTORY_COUNT}日`, value: formatPercent(rangeChange), color: pctColor(rangeChange) },
             ].map((it) => (
               <div key={it.label} style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                <span style={{ color: '#64748b', marginRight: 8 }}>{it.label}</span>
+                <span style={{ color: '#7c8ba1', marginRight: 8 }}>{it.label}</span>
                 <span style={{ color: it.color, fontWeight: 600, fontFamily: 'Consolas, monospace' }}>{it.value}</span>
               </div>
             ))}
@@ -1606,7 +1609,7 @@ export default function StockDetailPage() {
                   border: `1px solid ${v === null ? '#1e293b' : v >= 0 ? 'rgba(239,68,68,0.3)' : 'rgba(34,197,94,0.3)'}`,
                 }}
               >
-                <span style={{ fontSize: '12px', color: '#94a3b8', marginRight: 8 }}>{item.label}</span>
+                <span style={{ fontSize: '12px', color: '#a5b4cb', marginRight: 8 }}>{item.label}</span>
                 <span style={{ fontSize: '16px', fontWeight: 700, color: pctColor(v) }}>{formatPercent(v)}</span>
               </div>
             );
@@ -1672,12 +1675,14 @@ export default function StockDetailPage() {
                 return (
                   <button
                     key={m.key}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => setTraceMode(m.key)}
                     style={{
                       padding: '3px 12px',
                       fontSize: '12px',
                       fontWeight: active ? '700' : '500',
-                      color: active ? '#ffffff' : '#94a3b8',
+                      color: active ? '#ffffff' : '#a5b4cb',
                       backgroundColor: active ? '#0ea5e9' : '#1e293b',
                       border: active ? '1px solid #0ea5e9' : '1px solid #334155',
                       borderRadius: '999px',
@@ -1694,7 +1699,7 @@ export default function StockDetailPage() {
           <div
             style={{
               fontSize: '11px',
-              color: '#64748b',
+              color: '#7c8ba1',
               padding: '8px 12px 0',
             }}
           >
@@ -1735,7 +1740,7 @@ export default function StockDetailPage() {
             marginBottom: '8px',
           }}
         >
-          <span style={{ fontSize: '12px', color: '#64748b', marginRight: 4 }}>副图指标</span>
+          <span style={{ fontSize: '12px', color: '#7c8ba1', marginRight: 4 }}>副图指标</span>
           {(['MACD', 'RSI', 'KDJ'] as const).map((s) => (
             <button
               key={s}
@@ -1744,7 +1749,7 @@ export default function StockDetailPage() {
                 padding: '5px 16px',
                 fontSize: '12px',
                 fontWeight: subIndicator === s ? '700' : '500',
-                color: subIndicator === s ? '#ffffff' : '#94a3b8',
+                color: subIndicator === s ? '#ffffff' : '#a5b4cb',
                 backgroundColor: subIndicator === s ? '#0891b2' : '#1e293b',
                 border: subIndicator === s ? '1px solid #0891b2' : '1px solid #334155',
                 borderRadius: '6px',
@@ -1769,7 +1774,7 @@ export default function StockDetailPage() {
         >
           {isCNStock && (
             <>
-              <span style={{ fontSize: '12px', color: '#64748b', marginRight: 4 }}>复权</span>
+              <span style={{ fontSize: '12px', color: '#7c8ba1', marginRight: 4 }}>复权</span>
               {(['qfq', 'hfq', 'none'] as const).map((a) => (
                 <button
                   key={a}
@@ -1779,7 +1784,7 @@ export default function StockDetailPage() {
                     padding: '5px 13px',
                     fontSize: '12px',
                     fontWeight: adjustMode === a ? '700' : '500',
-                    color: adjustMode === a ? '#ffffff' : '#94a3b8',
+                    color: adjustMode === a ? '#ffffff' : '#a5b4cb',
                     backgroundColor: adjustMode === a ? '#7c3aed' : '#1e293b',
                     border: adjustMode === a ? '1px solid #7c3aed' : '1px solid #334155',
                     borderRadius: '6px',
@@ -1814,7 +1819,7 @@ export default function StockDetailPage() {
                   padding: '6px 14px',
                   fontSize: '13px',
                   fontWeight: active ? '700' : '500',
-                  color: active ? '#ffffff' : insufficient ? '#475569' : '#94a3b8',
+                  color: active ? '#ffffff' : insufficient ? '#7c8ba1' : '#a5b4cb',
                   backgroundColor: active ? '#2563eb' : insufficient ? '#0d1322' : '#1e293b',
                   border: active
                     ? '1px solid #2563eb'
@@ -1853,7 +1858,7 @@ export default function StockDetailPage() {
         <p
           style={{
             textAlign: 'center',
-            color: '#64748b',
+            color: '#7c8ba1',
             fontSize: '12px',
             margin: '0 0 12px',
           }}
@@ -1897,7 +1902,7 @@ export default function StockDetailPage() {
               flexWrap: 'wrap',
             }}
           >
-            <span style={{ fontSize: 12, color: '#94a3b8', fontWeight: 600 }}>短期副图</span>
+            <span style={{ fontSize: 12, color: '#a5b4cb', fontWeight: 600 }}>短期副图</span>
             {MINUTE_PERIODS.map((p) => {
               const active = minutePeriod === p.key;
               return (
@@ -1908,7 +1913,7 @@ export default function StockDetailPage() {
                     padding: '3px 10px',
                     fontSize: '12px',
                     fontWeight: active ? '700' : '500',
-                    color: active ? '#ffffff' : '#94a3b8',
+                    color: active ? '#ffffff' : '#a5b4cb',
                     backgroundColor: active ? '#0ea5e9' : '#1e293b',
                     border: active ? '1px solid #0ea5e9' : '1px solid #334155',
                     borderRadius: '6px',
@@ -1920,7 +1925,7 @@ export default function StockDetailPage() {
                 </button>
               );
             })}
-            <span style={{ fontSize: 11, color: '#475569' }}>
+            <span style={{ fontSize: 11, color: '#7c8ba1' }}>
               {minutePoints.length > 0 ? `共 ${minutePoints.length} 根` : ''}
             </span>
           </div>
@@ -1952,7 +1957,7 @@ export default function StockDetailPage() {
                             ? '#f59e0b'
                             : factorScore.total >= 45
                               ? '#60a5fa'
-                              : '#94a3b8'
+                              : '#a5b4cb'
                       }
                       strokeWidth="5"
                       fill="none"
@@ -1966,15 +1971,15 @@ export default function StockDetailPage() {
                     </text>
                   </svg>
                   <div style={{ fontSize: '12px', lineHeight: 1.7 }}>
-                    <div style={{ color: '#e2e8f0', fontWeight: 700, fontSize: '15px' }}>{factorScore.rating}</div>
-                    <div style={{ color: '#64748b' }}>五因子综合评估</div>
+                    <div style={{ color: '#eef2f8', fontWeight: 700, fontSize: '15px' }}>{factorScore.rating}</div>
+                    <div style={{ color: '#7c8ba1' }}>五因子综合评估</div>
                     <span style={{ color: '#60a5fa', cursor: 'pointer' }} onClick={() => navigate(`/analyze?symbol=${displaySymbol}`) }>
                       查看完整分析 →
                     </span>
                   </div>
                 </div>
               ) : (
-                <div style={{ fontSize: '12px', color: '#475569' }}>历史数据不足，暂无法评分</div>
+                <div style={{ fontSize: '12px', color: '#7c8ba1' }}>历史数据不足，暂无法评分</div>
               )}
             </div>
 
@@ -1985,7 +1990,7 @@ export default function StockDetailPage() {
                 <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '8px' }}>💰 资金与基本面</div>
                 {feed.moneyFlow && (
                   <div style={{ fontSize: '12.5px', marginBottom: 10, lineHeight: 1.8 }}>
-                    <div style={{ color: '#94a3b8', fontSize: 11, marginBottom: 2 }}>主力资金（近 10 日）</div>
+                    <div style={{ color: '#a5b4cb', fontSize: 11, marginBottom: 2 }}>主力资金（近 10 日）</div>
                     <div>
                       5日 <b style={{ color: feed.moneyFlow.sum5 >= 0 ? '#ef4444' : '#22c55e', fontFamily: 'Consolas,monospace' }}>
                         {(feed.moneyFlow.sum5 / 1e8).toFixed(2)} 亿
@@ -1995,7 +2000,7 @@ export default function StockDetailPage() {
                         {(feed.moneyFlow.sum10 / 1e8).toFixed(2)} 亿
                       </b>
                     </div>
-                    <div style={{ color: '#64748b', fontSize: 11.5 }}>
+                    <div style={{ color: '#7c8ba1', fontSize: 11.5 }}>
                       {feed.moneyFlow.streak > 0
                         ? `连续净流入 ${feed.moneyFlow.streak} 日`
                         : feed.moneyFlow.streak < 0
@@ -2006,7 +2011,7 @@ export default function StockDetailPage() {
                 )}
                 {feed.fundamentals && (
                   <div style={{ fontSize: '12.5px', lineHeight: 1.9 }}>
-                    <div style={{ color: '#94a3b8', fontSize: 11, marginBottom: 2 }}>财务快照（{feed.fundamentals.reportDate}）</div>
+                    <div style={{ color: '#a5b4cb', fontSize: 11, marginBottom: 2 }}>财务快照（{feed.fundamentals.reportDate}）</div>
                     {[
                       ['加权ROE', feed.fundamentals.roe != null ? `${feed.fundamentals.roe.toFixed(1)}%` : '--'],
                       ['每股收益', feed.fundamentals.eps != null ? feed.fundamentals.eps.toFixed(2) : '--'],
@@ -2015,15 +2020,15 @@ export default function StockDetailPage() {
                       ['负债率', feed.fundamentals.debt != null ? `${feed.fundamentals.debt.toFixed(1)}%` : '--'],
                     ].map(([l, v]) => (
                       <div key={l} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: '#94a3b8' }}>{l}</span>
-                        <span style={{ color: '#e2e8f0', fontFamily: 'Consolas,monospace' }}>{v}</span>
+                        <span style={{ color: '#a5b4cb' }}>{l}</span>
+                        <span style={{ color: '#eef2f8', fontFamily: 'Consolas,monospace' }}>{v}</span>
                       </div>
                     ))}
                   </div>
                 )}
                 {feed.valuation && (
-                  <div style={{ fontSize: '12.5px', marginTop: 8, color: '#e2e8f0' }}>
-                    <span style={{ color: '#94a3b8', marginRight: 6 }}>估值</span>
+                  <div style={{ fontSize: '12.5px', marginTop: 8, color: '#eef2f8' }}>
+                    <span style={{ color: '#a5b4cb', marginRight: 6 }}>估值</span>
                     PE {feed.valuation.pe != null ? feed.valuation.pe.toFixed(1) : '--'} · PB{' '}
                     {feed.valuation.pb != null ? feed.valuation.pb.toFixed(2) : '--'}
                     {feed.valuation.marketCap != null ? ` · 总市值 ${(feed.valuation.marketCap / 1e8).toFixed(0)} 亿` : ''}
@@ -2044,10 +2049,10 @@ export default function StockDetailPage() {
                   <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 9 }}>
                     {stockNews.map((n) => (
                       <div key={n.id} style={{ paddingBottom: 8, borderBottom: '1px solid #1e293b' }}>
-                        <a href={n.url} target="_blank" rel="noreferrer" style={{ color: '#e2e8f0', fontSize: 12.5, lineHeight: 1.6, textDecoration: 'none' }}>
+                        <a href={n.url} target="_blank" rel="noreferrer" style={{ color: '#eef2f8', fontSize: 12.5, lineHeight: 1.6, textDecoration: 'none' }}>
                           {n.title}
                         </a>
-                        <div style={{ marginTop: 4, color: '#64748b', fontSize: 11, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <div style={{ marginTop: 4, color: '#7c8ba1', fontSize: 11, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                           <span style={{ color: '#6ee7b7' }}>置信 {((n.matchScore ?? 0) * 100).toFixed(0)}</span>
                           {n.matchReason ? <span>{n.matchReason}</span> : null}
                           <span>{n.media}</span>
@@ -2057,7 +2062,7 @@ export default function StockDetailPage() {
                     ))}
                   </div>
                 ) : null}
-                <div style={{ marginTop: 8, color: '#64748b', fontSize: 11.5, lineHeight: 1.7 }}>
+                <div style={{ marginTop: 8, color: '#7c8ba1', fontSize: 11.5, lineHeight: 1.7 }}>
                   公告 {feed?.announcements?.length ?? 0} 条 · 高置信资讯 {stockNews.length} 条{stockNewsName ? `（${stockNewsName}）` : ''}；以原文为准
                 </div>
               </div>
@@ -2067,19 +2072,19 @@ export default function StockDetailPage() {
           {/* 五档盘口 */}
             <div style={{ ...panelCardStyle, padding: '14px 16px' }}>
               <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '8px' }}>
-                📊 五档盘口{book?.quoteTime ? <span style={{ fontSize: 11, color: '#64748b' }}> · {book.quoteTime}</span> : null}
+                📊 五档盘口{book?.quoteTime ? <span style={{ fontSize: 11, color: '#7c8ba1' }}> · {book.quoteTime}</span> : null}
               </div>
               {book && book.bids.length > 0 && book.asks.length > 0 ? (
                 (() => {
                   const maxQ = Math.max(...book.bids.map((b) => b.qty), ...book.asks.map((a) => a.qty), 1);
                   const Row = ({ label, lvl, color }: { label: string; lvl: { price: number; qty: number }; color: string }) => (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, padding: '2px 0' }}>
-                      <span style={{ width: 28, color: '#64748b' }}>{label}</span>
+                      <span style={{ width: 28, color: '#7c8ba1' }}>{label}</span>
                       <span style={{ width: 70, textAlign: 'right', color, fontFamily: 'Consolas, monospace', fontWeight: 600 }}>{lvl.price.toFixed(2)}</span>
                       <div style={{ flex: 1, height: 9, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 2, overflow: 'hidden' }}>
                         <div style={{ width: `${(lvl.qty / maxQ) * 100}%`, height: '100%', backgroundColor: color, opacity: 0.35 }} />
                       </div>
-                      <span style={{ width: 60, textAlign: 'right', color: '#94a3b8' }}>{lvl.qty.toLocaleString()}</span>
+                      <span style={{ width: 60, textAlign: 'right', color: '#a5b4cb' }}>{lvl.qty.toLocaleString()}</span>
                     </div>
                   );
                   return (
@@ -2089,7 +2094,7 @@ export default function StockDetailPage() {
                       ))}
                       <div
                         style={{
-                          display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: '#64748b',
+                          display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: '#7c8ba1',
                           padding: '4px 0', borderTop: '1px dashed #1e293b', borderBottom: '1px dashed #1e293b', margin: '4px 0',
                         }}
                       >
@@ -2104,7 +2109,7 @@ export default function StockDetailPage() {
                   );
                 })()
               ) : (
-                <div style={{ fontSize: '12px', color: '#475569' }}>该市场暂无五档盘口数据</div>
+                <div style={{ fontSize: '12px', color: '#7c8ba1' }}>该市场暂无五档盘口数据</div>
               )}
             </div>
 
@@ -2113,20 +2118,20 @@ export default function StockDetailPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <div style={{ fontWeight: 700, fontSize: '14px' }}>📄 分笔成交</div>
                 {ticks && ticks.length > 0 && (
-                  <span style={{ fontSize: 10.5, color: '#475569' }}>东财逐笔 · {ticks.length} 笔{session.open ? ' · 15s 自动刷新' : ' · 休市中，数据为最近交易日'}</span>
+                  <span style={{ fontSize: 10.5, color: '#7c8ba1' }}>东财逐笔 · {ticks.length} 笔{session.open ? ' · 15s 自动刷新' : ' · 休市中，数据为最近交易日'}</span>
                 )}
               </div>
               {!isCNStock ? (
-                <div style={{ fontSize: '12px', color: '#475569' }}>分笔成交仅支持 A 股（当前为{marketLabel(market)}市场）</div>
+                <div style={{ fontSize: '12px', color: '#7c8ba1' }}>分笔成交仅支持 A 股（当前为{marketLabel(market)}市场）</div>
               ) : ticksErr ? (
                 <div style={{ fontSize: '12px', color: '#f87171' }}>⚠️ {ticksErr}</div>
               ) : !ticks ? (
-                <div style={{ fontSize: '12px', color: '#475569' }}>加载逐笔数据中…</div>
+                <div style={{ fontSize: '12px', color: '#7c8ba1' }}>加载逐笔数据中…</div>
               ) : ticks.length === 0 ? (
-                <div style={{ fontSize: '12px', color: '#475569' }}>暂无逐笔数据（非交易日或停牌）</div>
+                <div style={{ fontSize: '12px', color: '#7c8ba1' }}>暂无逐笔数据（非交易日或停牌）</div>
               ) : (
                 <>
-                  <div style={{ display: 'flex', gap: 8, fontSize: 10.5, color: '#475569', padding: '2px 4px 6px', borderBottom: '1px solid #1e293b' }}>
+                  <div style={{ display: 'flex', gap: 8, fontSize: 10.5, color: '#7c8ba1', padding: '2px 4px 6px', borderBottom: '1px solid #1e293b' }}>
                     <span style={{ width: 58 }}>时间</span>
                     <span style={{ width: 64, textAlign: 'right' }}>成交价</span>
                     <span style={{ width: 44, textAlign: 'right' }}>变动</span>
@@ -2146,14 +2151,14 @@ export default function StockDetailPage() {
                           }}
                           title={big ? `大单 ${t.vol} 手` : undefined}
                         >
-                          <span style={{ width: 58, color: '#64748b' }}>{t.time}</span>
+                          <span style={{ width: 58, color: '#7c8ba1' }}>{t.time}</span>
                           <span style={{ width: 64, textAlign: 'right', color: t.chg >= 0 ? '#ef4444' : '#22c55e' }}>{t.price.toFixed(2)}</span>
-                          <span style={{ width: 44, textAlign: 'right', color: '#64748b' }}>{t.chg > 0 ? '+' : ''}{t.chg}</span>
+                          <span style={{ width: 44, textAlign: 'right', color: '#7c8ba1' }}>{t.chg > 0 ? '+' : ''}{t.chg}</span>
                           <span style={{ width: 52, textAlign: 'right', color: big ? '#f59e0b' : '#cbd5e1', fontWeight: big ? 700 : 400 }}>{t.vol}</span>
                           <span
                             style={{
                               width: 26, textAlign: 'center', fontWeight: 700, borderRadius: 4, fontSize: 10.5,
-                              color: t.type === 'B' ? '#ef4444' : t.type === 'S' ? '#22c55e' : '#94a3b8',
+                              color: t.type === 'B' ? '#ef4444' : t.type === 'S' ? '#22c55e' : '#a5b4cb',
                               backgroundColor: t.type === 'B' ? 'rgba(239,68,68,0.1)' : t.type === 'S' ? 'rgba(34,197,94,0.1)' : 'transparent',
                             }}
                           >
@@ -2171,7 +2176,7 @@ export default function StockDetailPage() {
                       {showAllTicks ? '收起，仅显示最近 80 笔' : `展开全部 ${ticks.length} 笔`}
                     </button>
                   )}
-                  <div style={{ marginTop: 8, fontSize: 10, color: '#475569', lineHeight: 1.6 }}>
+                  <div style={{ marginTop: 8, fontSize: 10, color: '#7c8ba1', lineHeight: 1.6 }}>
                     <span style={{ color: '#ef4444' }}>B</span> 买盘主动成交 · <span style={{ color: '#22c55e' }}>S</span> 卖盘主动成交 · 黄底 = 单笔 ≥ 300 手大单
                   </div>
                 </>
@@ -2188,10 +2193,10 @@ export default function StockDetailPage() {
                     key={n}
                     style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #1e293b', fontSize: '13px' }}
                   >
-                    <span style={{ color: '#94a3b8' }}>MA{n}</span>
+                    <span style={{ color: '#a5b4cb' }}>MA{n}</span>
                     <span
                       style={{
-                        color: v != null && latestPrice != null ? (latestPrice >= v ? '#ef4444' : '#22c55e') : '#e2e8f0',
+                        color: v != null && latestPrice != null ? (latestPrice >= v ? '#ef4444' : '#22c55e') : '#eef2f8',
                         fontFamily: 'Consolas, monospace',
                       }}
                     >
@@ -2225,7 +2230,7 @@ export default function StockDetailPage() {
                   卖出
                 </button>
               </div>
-              <div style={{ fontSize: '11px', color: '#475569', marginTop: '8px' }}>
+              <div style={{ fontSize: '11px', color: '#7c8ba1', marginTop: '8px' }}>
                 跳转模拟盘并自动填入 {displaySymbol}
               </div>
             </div>
@@ -2246,9 +2251,9 @@ export default function StockDetailPage() {
           }}
         >
           {[
-            { title: 'MA5 · 短期趋势', value: formatCurrency(ma5), color: '#e2e8f0' },
-            { title: 'MA10 · 中期趋势', value: formatCurrency(ma10), color: '#e2e8f0' },
-            { title: 'MA20 · 长期趋势', value: formatCurrency(ma20), color: '#e2e8f0' },
+            { title: 'MA5 · 短期趋势', value: formatCurrency(ma5), color: '#eef2f8' },
+            { title: 'MA10 · 中期趋势', value: formatCurrency(ma10), color: '#eef2f8' },
+            { title: 'MA20 · 长期趋势', value: formatCurrency(ma20), color: '#eef2f8' },
             {
               title: `RSI(14) · ${rsi14 === null ? '' : rsi14 > 70 ? '超买' : rsi14 < 30 ? '超卖' : '正常'}`,
               value: rsi14 === null ? '--' : rsi14.toFixed(1),
@@ -2265,7 +2270,7 @@ export default function StockDetailPage() {
                 ...cardStyle,
               }}
             >
-              <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '500' }}>
+              <div style={{ fontSize: '12px', color: '#7c8ba1', fontWeight: '500' }}>
                 {item.title}
               </div>
               <div
@@ -2289,18 +2294,18 @@ export default function StockDetailPage() {
             borderRadius: '10px',
             border: '1px solid #1e293b',
             fontSize: '13px',
-            color: '#94a3b8',
+            color: '#a5b4cb',
             marginBottom: '16px',
           }}
         >
           <span>
             📅 数据范围:{' '}
-            <b style={{ color: '#e2e8f0' }}>
+            <b style={{ color: '#eef2f8' }}>
               {stats ? `${stats.startDate} ~ ${stats.endDate}` : '--'}
             </b>
           </span>
           <span>
-            🗓️ 总交易日: <b style={{ color: '#e2e8f0' }}>{priceHistory.length} 天</b>
+            🗓️ 总交易日: <b style={{ color: '#eef2f8' }}>{priceHistory.length} 天</b>
           </span>
           <span>
             🔺 最高: <b style={{ color: UP_COLOR }}>{formatCurrency(stats?.high ?? null)}</b>
@@ -2309,7 +2314,7 @@ export default function StockDetailPage() {
             🔻 最低: <b style={{ color: DOWN_COLOR }}>{formatCurrency(stats?.low ?? null)}</b>
           </span>
           <span>
-            ⚖️ 平均价: <b style={{ color: '#e2e8f0' }}>{formatCurrency(stats?.avg ?? null)}</b>
+            ⚖️ 平均价: <b style={{ color: '#eef2f8' }}>{formatCurrency(stats?.avg ?? null)}</b>
           </span>
         </div>
 

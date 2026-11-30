@@ -55,7 +55,7 @@ const AGENTS = [
 
 /** 档位元信息：label/副标题/配色的单一来源，避免 Tab 与回显两处文案分叉 */
 const TIER_META: Record<AgentTier, { label: string; short: string; color: string }> = {
-  rule: { label: '规则引擎', short: '确定性计算 · 无需 Key', color: '#94a3b8' },
+  rule: { label: '规则引擎', short: '确定性计算 · 无需 Key', color: '#a5b4cb' },
   byok: { label: '自配 API', short: '你的 Key · 浏览器直连', color: '#60a5fa' },
   platform: { label: '平台 LLM', short: '预置模型 · 仅管理员', color: '#c084fc' },
 };
@@ -63,16 +63,16 @@ const TIER_META: Record<AgentTier, { label: string; short: string; color: string
 const BIAS_CHIP: Record<string, { text: string; color: string }> = {
   bullish: { text: '偏多', color: '#ef4444' },
   bearish: { text: '偏空', color: '#22c55e' },
-  neutral: { text: '中性', color: '#94a3b8' },
+  neutral: { text: '中性', color: '#a5b4cb' },
 };
 
 const VERDICT_COLOR: Record<string, string> = {
   BUY: '#ef4444',
   SELL: '#22c55e',
   HOLD: '#facc15',
-  观望: '#94a3b8',
+  观望: '#a5b4cb',
   '降级·分批试探': '#f59e0b',
-  '——': '#94a3b8',
+  '——': '#a5b4cb',
 };
 
 /**
@@ -96,7 +96,7 @@ function TierBadge({ tier, note }: { tier: AgentTier; note?: string }) {
       >
         {m.label}
       </span>
-      {note && <span style={{ fontSize: 11, color: '#64748b' }}>{note}</span>}
+      {note && <span style={{ fontSize: 11, color: '#7c8ba1' }}>{note}</span>}
     </div>
   );
 }
@@ -114,7 +114,7 @@ function AgentCard({ a }: { a: any }) {
           </span>
         )}
       </div>
-      <div style={{ fontSize: '11px', color: '#64748b', marginBottom: 8 }}>{a.role}</div>
+      <div style={{ fontSize: '11px', color: '#7c8ba1', marginBottom: 8 }}>{a.role}</div>
       <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
         {(a.findings ?? []).map((f: string, i: number) => (
           <li key={i} style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.6 }}>{f}</li>
@@ -122,11 +122,11 @@ function AgentCard({ a }: { a: any }) {
       </ul>
       {a.confidence != null && (
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: '10px', color: '#475569' }}>置信度</span>
+          <span style={{ fontSize: '10px', color: '#7c8ba1' }}>置信度</span>
           <div style={{ flex: 1, height: 4, backgroundColor: '#1e293b', borderRadius: 2, overflow: 'hidden' }}>
             <div style={{ width: `${Math.min(a.confidence, 100)}%`, height: '100%', background: 'linear-gradient(90deg,#2563eb,#60a5fa)' }} />
           </div>
-          <span style={{ fontSize: '10px', color: '#64748b' }}>{a.confidence}</span>
+          <span style={{ fontSize: '10px', color: '#7c8ba1' }}>{a.confidence}</span>
         </div>
       )}
       {(a.limitations ?? []).length > 0 && (
@@ -308,7 +308,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
 
   const stages = (trace?.stages ?? {}) as any;
   const final = trace?.final as any;
-  const vColor = final ? (VERDICT_COLOR[final.decision] ?? '#94a3b8') : '#94a3b8';
+  const vColor = final ? (VERDICT_COLOR[final.decision] ?? '#a5b4cb') : '#a5b4cb';
   // 降级可观测：后端已把「哪些角色由规则引擎兜底」汇总进 trace.degraded
   const degraded = (trace?.degraded ?? (stages?.orchestration as any)?.degraded) as
     | { degraded?: boolean; llm?: number; rule?: number; total?: number; seats?: string[]; reason?: string }
@@ -354,7 +354,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
                   padding: '6px 14px',
                   fontSize: 12,
                   fontWeight: active ? 700 : 500,
-                  color: active ? m.color : '#94a3b8',
+                  color: active ? m.color : '#a5b4cb',
                   backgroundColor: active ? `${m.color}18` : 'transparent',
                   border: `1px solid ${active ? `${m.color}88` : '#33415588'}`,
                   borderRadius: 8,
@@ -366,17 +366,17 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
             );
           })}
           {caps && (
-            <span style={{ fontSize: 11, color: '#475569', marginLeft: 'auto' }}>
+            <span style={{ fontSize: 11, color: '#7c8ba1', marginLeft: 'auto' }}>
               运行环境：{caps.runtime === 'public' ? '公网演示版' : '完整版'}
             </span>
           )}
         </div>
-        <div style={{ marginTop: 8, fontSize: 11.5, color: '#64748b', lineHeight: 1.65 }}>
+        <div style={{ marginTop: 8, fontSize: 11.5, color: '#7c8ba1', lineHeight: 1.65 }}>
           {TIER_META[tier].short} —— {TIER_NOTES[tier]}
         </div>
         {/* 非管理员看不到平台档，需说明原因（避免"我的界面少了东西"的困惑） */}
         {caps && !isAdmin && (
-          <div style={{ marginTop: 4, fontSize: 11, color: '#475569' }}>
+          <div style={{ marginTop: 4, fontSize: 11, color: '#7c8ba1' }}>
             「平台 LLM」档仅管理员可用（消耗平台侧额度）。
           </div>
         )}
@@ -392,12 +392,12 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
             value={symbol}
             onChange={(e) => setSymbol(e.target.value)}
             placeholder="股票代码（AAPL / 600519 / 00700）"
-            style={{ flex: '1 1 180px', padding: '9px 12px', fontSize: '13px', color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
+            style={{ flex: '1 1 180px', padding: '9px 12px', fontSize: '13px', color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
           />
           <select
             value={mode}
             onChange={(e) => setMode(e.target.value)}
-            style={{ padding: '9px 10px', fontSize: '13px', color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
+            style={{ padding: '9px 10px', fontSize: '13px', color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
           >
             {MODES.map((m) => {
               const blocked = tier === 'platform' && !modeCheck(m.key).available;
@@ -412,7 +412,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
             <select
               value={agent}
               onChange={(e) => setAgent(e.target.value)}
-              style={{ padding: '9px 10px', fontSize: '13px', color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
+              style={{ padding: '9px 10px', fontSize: '13px', color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
             >
               {AGENTS.map((a) => (
                 <option key={a.key} value={a.key}>{a.name}</option>
@@ -424,7 +424,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
               value={entryPrice}
               onChange={(e) => setEntryPrice(e.target.value)}
               placeholder="持仓成本价（可选）"
-              style={{ width: 140, padding: '9px 12px', fontSize: '13px', color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
+              style={{ width: 140, padding: '9px 12px', fontSize: '13px', color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
             />
           )}
           <button
@@ -436,7 +436,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
             {loading ? '团队协作中…' : tier === 'byok' ? '🚀 召集团队（用自配 Key）' : '🚀 召集团队'}
           </button>
         </div>
-        <div style={{ marginTop: 8, fontSize: '11px', color: '#64748b' }}>
+        <div style={{ marginTop: 8, fontSize: '11px', color: '#7c8ba1' }}>
           {tier === 'byok'
             ? '自配 API 档两种用法：①「⚡ 直连分析（单角色）」——浏览器直连供应商，Key 不经本站；②「🚀 召集团队」——用你的 Key 跑完整多角色流水线（13 角色 + 辩论 + 裁决），Key 随当次请求上送服务端、仅内存使用、不存储不记录。'
             : curModeBlocked
@@ -457,7 +457,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
       {loading && (
         <div style={{ ...CARD, textAlign: 'center', color: '#93c5fd', padding: '28px' }}>
           <div style={{ fontSize: 20, marginBottom: 8 }}>🤖 AI 分析团队协作中…</div>
-          <div style={{ fontSize: 12, color: '#64748b', marginBottom: 12 }}>
+          <div style={{ fontSize: 12, color: '#7c8ba1', marginBottom: 12 }}>
             {progress?.stage || '正在调度'}（{progress ? `${progress.step}/${progress.total}` : '…'}）
           </div>
           <div style={{ height: 6, backgroundColor: 'rgba(96,165,250,0.12)', borderRadius: 999, overflow: 'hidden', maxWidth: 420, margin: '0 auto' }}>
@@ -471,7 +471,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
               }}
             />
           </div>
-          <div style={{ fontSize: 11, color: '#475569', marginTop: 10 }}>完整分析约 2-4 分钟，请勿关闭页面</div>
+          <div style={{ fontSize: 11, color: '#7c8ba1', marginTop: 10 }}>完整分析约 2-4 分钟，请勿关闭页面</div>
         </div>
       )}
 
@@ -510,14 +510,14 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
             }}
           >
             <div>
-              <div style={{ fontSize: 11, color: '#64748b', letterSpacing: 1 }}>研究结论 · 非投资建议</div>
+              <div style={{ fontSize: 11, color: '#7c8ba1', letterSpacing: 1 }}>研究结论 · 非投资建议</div>
               <div style={{ fontSize: 30, fontWeight: 800, color: vColor }}>{final.decision}</div>
             </div>
             <div style={{ flex: 1, minWidth: 220, fontSize: '12.5px', color: '#cbd5e1', lineHeight: 1.7 }}>{final.note}</div>
             {final.teamScore != null && (
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 24, fontWeight: 800, color: '#93c5fd', fontFamily: 'Consolas, monospace' }}>{final.teamScore}</div>
-                <div style={{ fontSize: 10, color: '#64748b' }}>团队研究评分</div>
+                <div style={{ fontSize: 10, color: '#7c8ba1' }}>团队研究评分</div>
               </div>
             )}
           </div>
@@ -555,7 +555,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
           {/* 调度中枢 */}
           <div style={{ ...CARD, marginBottom: 14, textAlign: 'center', padding: '12px' }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: '#93c5fd' }}>🎛️ 调度中枢</span>
-            <span style={{ fontSize: 11.5, color: '#64748b', marginLeft: 10 }}>
+            <span style={{ fontSize: 11.5, color: '#7c8ba1', marginLeft: 10 }}>
               统一调度各分析师 · 汇总证据 · 编制最终报告
             </span>
           </div>
@@ -563,7 +563,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
           {/* 第一阶段 */}
           {stages.collect && (
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: '#e2e8f0', marginBottom: 8 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#eef2f8', marginBottom: 8 }}>
                 {stages.collect.title}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: compact ? '1fr' : 'repeat(auto-fit, minmax(230px, 1fr))', gap: 10 }}>
@@ -572,10 +572,10 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
                 ))}
               </div>
               {stages.collect.digest && (
-                <div style={{ ...CARD, marginTop: 10, fontSize: '12px', color: '#94a3b8' }}>
+                <div style={{ ...CARD, marginTop: 10, fontSize: '12px', color: '#a5b4cb' }}>
                   📮 <b style={{ color: '#93c5fd' }}>证据汇总</b>：
                   偏多 {stages.collect.digest.votes?.bullish ?? 0} 票 / 偏空 {stages.collect.digest.votes?.bearish ?? 0} 票 / 中性 {stages.collect.digest.votes?.neutral ?? 0} 票
-                  · 加权评分 <b style={{ color: '#e2e8f0' }}>{stages.collect.digest.weightedBias}</b>
+                  · 加权评分 <b style={{ color: '#eef2f8' }}>{stages.collect.digest.weightedBias}</b>
                 </div>
               )}
             </div>
@@ -584,7 +584,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
           {/* 第二阶段 辩论 */}
           {stages.debate?.chief && (
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: '#e2e8f0', marginBottom: 8 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#eef2f8', marginBottom: 8 }}>
                 {stages.debate.title}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: compact ? '1fr' : '1fr 1fr', gap: 10 }}>
@@ -615,7 +615,7 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
                   style={{
                     fontSize: 15,
                     fontWeight: 800,
-                    color: VERDICT_COLOR[stages.debate.chief.verdict] ?? '#e2e8f0',
+                    color: VERDICT_COLOR[stages.debate.chief.verdict] ?? '#eef2f8',
                     border: `1px solid ${VERDICT_COLOR[stages.debate.chief.verdict] ?? '#e2e8f0'}66`,
                     borderRadius: 8,
                     padding: '2px 10px',
@@ -635,9 +635,9 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
                 <span style={{ fontWeight: 700, fontSize: '13px', color: '#93c5fd' }}>{stages.trade.name}</span>
                 {stages.trade.approved ? (
                   <>
-                    <span style={{ fontSize: 12, color: '#94a3b8' }}>入场 <b style={{ color: '#e2e8f0', fontFamily: 'Consolas,monospace' }}>{stages.trade.entry}</b></span>
-                    <span style={{ fontSize: 12, color: '#94a3b8' }}>目标 <b style={{ color: '#ef4444', fontFamily: 'Consolas,monospace' }}>{stages.trade.target}</b></span>
-                    <span style={{ fontSize: 12, color: '#94a3b8' }}>止损 <b style={{ color: '#22c55e', fontFamily: 'Consolas,monospace' }}>{stages.trade.stop}</b></span>
+                    <span style={{ fontSize: 12, color: '#a5b4cb' }}>入场 <b style={{ color: '#eef2f8', fontFamily: 'Consolas,monospace' }}>{stages.trade.entry}</b></span>
+                    <span style={{ fontSize: 12, color: '#a5b4cb' }}>目标 <b style={{ color: '#ef4444', fontFamily: 'Consolas,monospace' }}>{stages.trade.target}</b></span>
+                    <span style={{ fontSize: 12, color: '#a5b4cb' }}>止损 <b style={{ color: '#22c55e', fontFamily: 'Consolas,monospace' }}>{stages.trade.stop}</b></span>
                     <span style={{ fontSize: 12, color: stages.trade.rr >= 1 ? '#4ade80' : '#f87171' }}>风险回报比 1:{stages.trade.rr}</span>
                   </>
                 ) : null}
@@ -649,28 +649,28 @@ export default function AgentTeamPanel({ defaultSymbol = 'AAPL', compact = false
           {/* 第四/五阶段 风险 */}
           {stages.risk?.chief && (
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: '#e2e8f0', marginBottom: 8 }}>第四阶段 · 风险评估（三视角）→ 第五阶段 · 风险主管终审</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#eef2f8', marginBottom: 8 }}>第四阶段 · 风险评估（三视角）→ 第五阶段 · 风险主管终审</div>
               <div style={{ display: 'grid', gridTemplateColumns: compact ? '1fr' : 'repeat(3, 1fr)', gap: 10 }}>
                 {[stages.risk.aggressive, stages.risk.conservative, stages.risk.neutral].map((r: any, i: number) => (
                   <div key={i} style={{ ...CARD, padding: '12px 14px' }}>
                     <div style={{ fontWeight: 700, fontSize: '12.5px', color: '#93c5fd' }}>{r.name}</div>
-                    <div style={{ fontSize: '10.5px', color: '#64748b', fontStyle: 'italic', margin: '4px 0 6px' }}>{r.stance}</div>
+                    <div style={{ fontSize: '10.5px', color: '#7c8ba1', fontStyle: 'italic', margin: '4px 0 6px' }}>{r.stance}</div>
                     <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.6 }}>{r.opinion ?? r.plan}</div>
                   </div>
                 ))}
               </div>
               <div style={{ ...CARD, marginTop: 10, border: '1px solid rgba(96,165,250,0.35)' }}>
                 <span style={{ fontWeight: 700, fontSize: '13px', color: '#93c5fd' }}>{stages.risk.chief.name}</span>
-                <span style={{ fontSize: 15, fontWeight: 800, color: VERDICT_COLOR[stages.risk.chief.decision] ?? '#e2e8f0', margin: '0 12px' }}>
+                <span style={{ fontSize: 15, fontWeight: 800, color: VERDICT_COLOR[stages.risk.chief.decision] ?? '#eef2f8', margin: '0 12px' }}>
                   {stages.risk.chief.decision}
                 </span>
-                <span style={{ fontSize: 12, color: '#94a3b8' }}>建议仓位：{stages.risk.chief.sizing}</span>
+                <span style={{ fontSize: 12, color: '#a5b4cb' }}>建议仓位：{stages.risk.chief.sizing}</span>
                 <div style={{ fontSize: '12px', color: '#cbd5e1', marginTop: 6 }}>{stages.risk.chief.notes}</div>
               </div>
             </div>
           )}
 
-          <div style={{ fontSize: '11px', color: '#475569', textAlign: 'center', padding: '4px 0 10px', lineHeight: 1.7 }}>
+          <div style={{ fontSize: '11px', color: '#7c8ba1', textAlign: 'center', padding: '4px 0 10px', lineHeight: 1.7 }}>
             {trace.disclaimer}
           </div>
         </div>
@@ -809,7 +809,7 @@ function ByokPanel({ store, symbol, symbolName }: { store: any; symbol: string; 
         <select
           value={provider}
           onChange={(e) => onProvider(e.target.value)}
-          style={{ padding: '8px 10px', fontSize: 12.5, color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8 }}
+          style={{ padding: '8px 10px', fontSize: 12.5, color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8 }}
         >
           {Object.entries(PROVIDERS).map(([k, v]: any) => (
             <option key={k} value={k}>{v.label}</option>
@@ -819,7 +819,7 @@ function ByokPanel({ store, symbol, symbolName }: { store: any; symbol: string; 
           value={base}
           onChange={(e) => setBase(e.target.value)}
           placeholder="接口地址（自定义端点必填）"
-          style={{ flex: '1 1 240px', padding: '8px 12px', fontSize: 12.5, color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
+          style={{ flex: '1 1 240px', padding: '8px 12px', fontSize: 12.5, color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
         />
       </div>
 
@@ -829,7 +829,7 @@ function ByokPanel({ store, symbol, symbolName }: { store: any; symbol: string; 
           onChange={(e) => setModel(e.target.value)}
           placeholder="模型名"
           list="byok-models"
-          style={{ flex: '1 1 220px', padding: '8px 12px', fontSize: 12.5, color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
+          style={{ flex: '1 1 220px', padding: '8px 12px', fontSize: 12.5, color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
         />
         <datalist id="byok-models">
           {sugg.map((m: string) => (
@@ -862,7 +862,7 @@ function ByokPanel({ store, symbol, symbolName }: { store: any; symbol: string; 
           onChange={(e) => setKey(e.target.value)}
           type="password"
           placeholder={saved ? '重新输入 Key 以覆盖（留空则保留原值）' : 'API Key（仅存本机浏览器）'}
-          style={{ flex: '1 1 240px', padding: '8px 12px', fontSize: 12.5, color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
+          style={{ flex: '1 1 240px', padding: '8px 12px', fontSize: 12.5, color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
         />
         <button
           onClick={save}
@@ -881,11 +881,11 @@ function ByokPanel({ store, symbol, symbolName }: { store: any; symbol: string; 
       </div>
 
       {sugg.length > 0 ? (
-        <div style={{ fontSize: 11, color: '#475569', marginBottom: 8, lineHeight: 1.6 }}>
+        <div style={{ fontSize: 11, color: '#7c8ba1', marginBottom: 8, lineHeight: 1.6 }}>
           推荐模型（仅提示，可用任意兼容 OpenAI 格式的模型）：{sugg.join(' / ')}
         </div>
       ) : (
-        <div style={{ fontSize: 11, color: '#475569', marginBottom: 8, lineHeight: 1.6 }}>
+        <div style={{ fontSize: 11, color: '#7c8ba1', marginBottom: 8, lineHeight: 1.6 }}>
           该供应商没有推荐模型列表，请在「模型名」框中手动输入（OpenAI 兼容格式）——模型名写错会报 404。
         </div>
       )}
@@ -895,7 +895,7 @@ function ByokPanel({ store, symbol, symbolName }: { store: any; symbol: string; 
           value={role}
           onChange={(e) => setRole(e.target.value)}
           title="单角色直连使用的分析视角"
-          style={{ padding: '8px 10px', fontSize: 12.5, color: '#e2e8f0', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
+          style={{ padding: '8px 10px', fontSize: 12.5, color: '#eef2f8', backgroundColor: '#0d1322', border: '1px solid #334155', borderRadius: 8, outline: 'none' }}
         >
           {BYOK_ROLES.map((r: any) => (
             <option key={r.id} value={r.id}>{r.label}</option>
@@ -909,7 +909,7 @@ function ByokPanel({ store, symbol, symbolName }: { store: any; symbol: string; 
         >
           {running ? '直连中…' : '⚡ 直连分析（单角色）'}
         </button>
-        <span style={{ fontSize: 11, color: '#475569' }}>标的：{symbol || '（未填）'} · 完整流水线请用上方「召集团队」</span>
+        <span style={{ fontSize: 11, color: '#7c8ba1' }}>标的：{symbol || '（未填）'} · 完整流水线请用上方「召集团队」</span>
       </div>
 
       {msg && (

@@ -58,7 +58,7 @@ export default function CapabilityBoundaryCard() {
 
       {open && (
         <div style={{ marginTop: 14 }}>
-          <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 8 }}>能力现状</div>
+          <div style={{ fontSize: 12, color: '#a5b4cb', marginBottom: 8 }}>能力现状</div>
           <div style={{ display: 'grid', gap: 8 }}>
             {CAPS.map((c) => {
               const m = MARK[c.state];
@@ -77,15 +77,15 @@ export default function CapabilityBoundaryCard() {
                 >
                   <span style={{ color: m.color, fontWeight: 900, fontSize: 14, lineHeight: '20px', width: 14, textAlign: 'center' }}>{m.icon}</span>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#e2e8f0' }}>{c.name}</div>
-                    <div style={{ fontSize: 12, color: '#94a3b8', lineHeight: 1.7, marginTop: 2 }}>{c.note}</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#eef2f8' }}>{c.name}</div>
+                    <div style={{ fontSize: 12, color: '#a5b4cb', lineHeight: 1.7, marginTop: 2 }}>{c.note}</div>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          <div style={{ fontSize: 12, color: '#94a3b8', margin: '16px 0 8px' }}>AI 分析三档</div>
+          <div style={{ fontSize: 12, color: '#a5b4cb', margin: '16px 0 8px' }}>AI 分析三档</div>
           <div style={{ display: 'grid', gap: 8 }}>
             {TIERS.map((t) => {
               const m = MARK.done;
@@ -93,19 +93,19 @@ export default function CapabilityBoundaryCard() {
                 <div key={t.name} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '9px 12px', backgroundColor: 'rgba(13,19,34,0.6)', borderRadius: 8, border: `1px solid ${m.color}33` }}>
                   <span style={{ color: m.color, fontWeight: 900, fontSize: 14, lineHeight: '20px', width: 14, textAlign: 'center' }}>{m.icon}</span>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#e2e8f0' }}>{t.name}</div>
-                    <div style={{ fontSize: 12, color: '#94a3b8', lineHeight: 1.7, marginTop: 2 }}>{t.who}</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#eef2f8' }}>{t.name}</div>
+                    <div style={{ fontSize: 12, color: '#a5b4cb', lineHeight: 1.7, marginTop: 2 }}>{t.who}</div>
                   </div>
                 </div>
               );
             })}
           </div>
-          <div style={{ marginTop: 8, fontSize: 11, color: '#64748b', lineHeight: 1.8 }}>
-            三档的划分依据是<b style={{ color: '#94a3b8' }}>谁出算力、谁担风险</b>对齐到同一方：
+          <div style={{ marginTop: 8, fontSize: 11, color: '#7c8ba1', lineHeight: 1.8 }}>
+            三档的划分依据是<b style={{ color: '#a5b4cb' }}>谁出算力、谁担风险</b>对齐到同一方：
             规则引擎无需算力，自配 API 由使用者自担，平台 LLM 由平台承担故仅管理员可用。
             自配 API 为单角色分析，不参与多角色流水线，也不调用工具。
           </div>
-          <div style={{ marginTop: 6, fontSize: 11, color: '#64748b', lineHeight: 1.8 }}>
+          <div style={{ marginTop: 6, fontSize: 11, color: '#7c8ba1', lineHeight: 1.8 }}>
             ⚠️ 公网演示版仅开放**单角色**分析；多角色流水线耗时长，不在演示版提供。
             需要完整的确定性分析请使用「规则引擎」档——它不依赖任何外部模型。
           </div>

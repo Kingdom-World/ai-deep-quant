@@ -25,7 +25,7 @@ const strategyName = (k: string) => STRATEGY_OPTIONS.find((s) => s.key === k)?.n
 
 /** 收益类指标的涨红跌绿配色（A 股惯例：红涨绿跌） */
 const pctColorOf = (v: number | null | undefined) =>
-  v === null || v === undefined ? '#94a3b8' : v > 0 ? '#ef4444' : v < 0 ? '#22c55e' : '#94a3b8';
+  v === null || v === undefined ? '#a5b4cb' : v > 0 ? '#ef4444' : v < 0 ? '#22c55e' : '#a5b4cb';
 
 /** 每个对比实验分配一个稳定区分色（与主题强调色系一致） */
 const COMPARE_COLORS = ['#60a5fa', '#38bdf8', '#a78bfa', '#f59e0b'];
@@ -395,7 +395,7 @@ function ComparePanel({ records }: { records: ExperimentRecord[] }) {
                   {records.map((r) => {
                     const v = (r.params || {})[k];
                     return (
-                      <td key={recKey(r)} style={{ ...tdS, color: v === undefined ? theme.color.textFaint : '#e2e8f0' }}>
+                      <td key={recKey(r)} style={{ ...tdS, color: v === undefined ? theme.color.textFaint : '#eef2f8' }}>
                         {v === undefined ? '—' : v}
                       </td>
                     );
@@ -518,14 +518,14 @@ function EquityOverlayChart({ records }: { records: ExperimentRecord[] }) {
         trigger: 'axis',
         backgroundColor: 'rgba(13, 19, 34, 0.92)',
         borderColor: '#334155',
-        textStyle: { color: '#e2e8f0', fontSize: 12 },
+        textStyle: { color: '#eef2f8', fontSize: 12 },
         valueFormatter: (v: unknown) => (typeof v === 'number' ? v.toFixed(3) : String(v)),
       },
       legend: {
         top: 0,
         left: 'center',
         data: series.map((s) => s.name),
-        textStyle: { color: '#94a3b8', fontSize: 11 },
+        textStyle: { color: '#a5b4cb', fontSize: 11 },
         itemWidth: 12,
         itemHeight: 12,
       },
@@ -533,15 +533,15 @@ function EquityOverlayChart({ records }: { records: ExperimentRecord[] }) {
       xAxis: {
         type: 'time',
         axisLine: { lineStyle: { color: '#334155' } },
-        axisLabel: { fontSize: 10, color: '#64748b' },
+        axisLabel: { fontSize: 10, color: '#7c8ba1' },
         splitLine: { show: false },
       },
       yAxis: {
         type: 'value',
         name: '归一化净值 (起点=1.0)',
-        nameTextStyle: { color: '#64748b', fontSize: 10 },
+        nameTextStyle: { color: '#7c8ba1', fontSize: 10 },
         axisLine: { show: false },
-        axisLabel: { fontSize: 10, color: '#64748b' },
+        axisLabel: { fontSize: 10, color: '#7c8ba1' },
         splitLine: { lineStyle: { color: '#1e293b', type: 'dashed' } },
       },
       series,
@@ -643,13 +643,13 @@ function MetricCompareChart({ records }: { records: ExperimentRecord[] }) {
     const tooltipBase = {
       backgroundColor: 'rgba(13, 19, 34, 0.92)',
       borderColor: '#334155',
-      textStyle: { color: '#e2e8f0', fontSize: 12 },
+      textStyle: { color: '#eef2f8', fontSize: 12 },
       axisPointer: { type: 'shadow' as const },
     };
     const legendBase = {
       top: 0,
       left: 'center',
-      textStyle: { color: '#94a3b8', fontSize: 11 },
+      textStyle: { color: '#a5b4cb', fontSize: 11 },
       itemWidth: 12,
       itemHeight: 12,
     };
@@ -692,15 +692,15 @@ function MetricCompareChart({ records }: { records: ExperimentRecord[] }) {
         type: 'category',
         data: pctCategories,
         axisLine: { lineStyle: { color: '#334155' } },
-        axisLabel: { fontSize: 11, color: '#94a3b8' },
+        axisLabel: { fontSize: 11, color: '#a5b4cb' },
       },
       yAxis: {
         type: 'value',
         name: '百分比 (%)',
-        nameTextStyle: { color: '#64748b', fontSize: 10 },
+        nameTextStyle: { color: '#7c8ba1', fontSize: 10 },
         axisLine: { show: false },
         // 按量纲真实格式化：y 轴刻度带 % 后缀
-        axisLabel: { fontSize: 10, color: '#64748b', formatter: (v: number) => `${v}%` },
+        axisLabel: { fontSize: 10, color: '#7c8ba1', formatter: (v: number) => `${v}%` },
         splitLine: { lineStyle: { color: '#1e293b', type: 'dashed' } },
       },
       series: pctSeries,
@@ -715,7 +715,7 @@ function MetricCompareChart({ records }: { records: ExperimentRecord[] }) {
           text: '所选实验均无夏普数据',
           left: 'center',
           top: 'center',
-          textStyle: { color: '#64748b', fontSize: 14, fontWeight: 400 },
+          textStyle: { color: '#7c8ba1', fontSize: 14, fontWeight: 400 },
         },
         xAxis: { type: 'category', show: false, data: [SHARPE_DEF.label] },
         yAxis: { type: 'value', show: false },
@@ -753,14 +753,14 @@ function MetricCompareChart({ records }: { records: ExperimentRecord[] }) {
           type: 'category',
           data: [SHARPE_DEF.label],
           axisLine: { lineStyle: { color: '#334155' } },
-          axisLabel: { fontSize: 11, color: '#94a3b8' },
+          axisLabel: { fontSize: 11, color: '#a5b4cb' },
         },
         yAxis: {
           type: 'value',
           name: '无量纲',
-          nameTextStyle: { color: '#64748b', fontSize: 10 },
+          nameTextStyle: { color: '#7c8ba1', fontSize: 10 },
           axisLine: { show: false },
-          axisLabel: { fontSize: 10, color: '#64748b' },
+          axisLabel: { fontSize: 10, color: '#7c8ba1' },
           splitLine: { lineStyle: { color: '#1e293b', type: 'dashed' } },
         },
         series: sharpeSeries,
@@ -792,6 +792,6 @@ const thS: React.CSSProperties = {
 };
 const tdS: React.CSSProperties = {
   padding: '9px 10px',
-  color: '#94a3b8',
+  color: '#a5b4cb',
   whiteSpace: 'nowrap',
 };

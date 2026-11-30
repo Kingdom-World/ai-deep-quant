@@ -1725,6 +1725,9 @@ if (fs.existsSync(DIST_DIR)) {
     const enc = (req.headers['accept-encoding'] || '').includes('gzip');
     if (!enc) return next();
     const file = path.join(DIST_DIR, req.path);
+    // 边界：req.path 未经归一化，/../ 可指到 DIST_DIR 之外。
+    // 只允许访问 dist 目录内的文件（express.static 自带此防护，这里手拼路径必须自己加）。
+    if (!file.startsWith(DIST_DIR + path.sep)) return next();
     if (fs.existsSync(`${file}.gz`)) {
       res.setHeader('Content-Encoding', 'gzip');
       res.setHeader('Content-Type', MIME[path.extname(file)] || 'application/octet-stream');

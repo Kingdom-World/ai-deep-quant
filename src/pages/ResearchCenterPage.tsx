@@ -52,11 +52,11 @@ export default function ResearchCenterPage({ tab = '' }: { tab?: string }) {
   }, []);
 
   return (
-    <div style={{ minHeight: '100vh', color: '#e2e8f0' }}>
+    <div style={{ minHeight: '100vh', color: '#eef2f8' }}>
       <div style={isNarrow ? theme.pageWrapNarrow : theme.pageWrap}>
         <div style={{ marginBottom: 14 }}>
           <div style={{ fontSize: 22, fontWeight: 900, color: '#f1f5f9' }}>研究中心</div>
-          <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: '#7c8ba1', marginTop: 4 }}>
             做实验 → 验可信 → 看历史 → 评因子 → 查口径：不只有数字，还有数字背后的定义与出处。
           </div>
         </div>
@@ -86,7 +86,7 @@ export default function ResearchCenterPage({ tab = '' }: { tab?: string }) {
                   padding: isNarrow ? '7px 10px' : '9px 16px',
                   fontSize: 13,
                   whiteSpace: 'nowrap',
-                  color: active ? '#60a5fa' : '#94a3b8',
+                  color: active ? '#60a5fa' : '#a5b4cb',
                   fontWeight: active ? 700 : 400,
                   borderBottom: active ? '2px solid #60a5fa' : '2px solid transparent',
                   textDecoration: 'none',
@@ -109,7 +109,7 @@ export default function ResearchCenterPage({ tab = '' }: { tab?: string }) {
         <MethodCards />
 
         {/* 全局页脚入口（红队 R-B：Agent 研究与数据研究不同质，全局位即可达） */}
-        <div style={{ fontSize: 12, color: '#64748b', marginTop: 4, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+        <div style={{ fontSize: 12, color: '#7c8ba1', marginTop: 4, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
           <Link to="/agent-research" style={{ color: '#60a5fa' }}>
             🔬 Agent 研究 —— 用一句话让 Alpha 自主调用工具取证并给出结论
           </Link>

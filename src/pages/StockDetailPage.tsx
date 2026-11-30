@@ -20,7 +20,6 @@ import {
   type TickData,
 } from '../api';
 import {
-  aggregateData,
   aggregatePoints,
   analyzeStockPotential,
   calcMACD,
@@ -129,6 +128,12 @@ export default function StockDetailPage() {
 
   // 整合后的图表外层容器：主K + 短期K 同一卡片内上下排布，共享缩放与十字光标
   const chartGroupRef = useRef<HTMLDivElement>(null);
+
+  // 上一次主图聚合后的根数：用于判断"数据是否真的变了"
+  // （只有根数变化才重置缩放，否则保留用户当前的 dataZoom 区间）
+  const prevAggLenRef = useRef<number>(0);
+  // 分钟副图同理：根数不变时保留用户缩放
+  const prevMinuteLenRef = useRef<number>(0);
 
   // ── 搜索状态：输入框 / 搜索中 ──
   const [inputValue, setInputValue] = useState<string>('');
@@ -568,7 +573,11 @@ export default function StockDetailPage() {
         xAxisIndex: 0,
         yAxisIndex: 0,
         data: calcMASeries(closes, period),
-        smooth: true,
+        // 均线本身就是平滑序列，再开 smooth 会产生过冲（局部偏离真实 MA 值）；
+        // 用原始折线既准确又省一次贝塞尔计算。
+        smooth: false,
+        // 大数据量下按 LTTB 降采样，保留视觉形态、显著降低绘制点数
+        sampling: 'lttb' as const,
         showSymbol: false,
         lineStyle: { width: 1.2, color: MA_COLORS[idx] },
         itemStyle: { color: MA_COLORS[idx] },
@@ -586,11 +595,22 @@ export default function StockDetailPage() {
     if (!chart || loading || allPoints.length === 0) return;
     if (!chartData) return;
 
-    const { agg, labels, klineData, maSeries, macd, rsi, kdj, patterns } = chartData;
+    const { agg, closes, labels, klineData, maSeries, macd, rsi, kdj, patterns } = chartData;
     const periodInfo = PERIODS.find((p) => p.key === selectedPeriod);
 
-    // 供 UI 展示当前周期的聚合点数（aggregateData 为收盘价数组）
-    setAggregatedData(aggregateData(allPoints, selectedPeriod));
+    // 供 UI 展示当前周期的聚合点数。复用 useMemo 已算好的 closes，
+    // 不再重复 aggregateData（同一输入在同一帧里算两遍纯属浪费）。
+    setAggregatedData(closes);
+
+    // 🔴 保留用户缩放（2026-11-17）：原实现 notMerge:true + 每次按 agg.length 重算 start/end，
+    //    只要数据刷新（实时行情/切指标）就把用户缩放拉回默认，属于"图表不听话"。
+    //    现在：根数不变 ⇒ 沿用用户当前的 dataZoom；根数变化（切周期/换票）⇒ 才回默认视野。
+    const prevZoom = (chart.getOption() as any)?.dataZoom?.[0];
+    const sameLength = prevAggLenRef.current === agg.length;
+    const defaultStart = agg.length > 120 ? Math.max(0, 100 - (120 / agg.length) * 100) : 0;
+    const zoomStart = sameLength && Number.isFinite(prevZoom?.start) ? prevZoom.start : defaultStart;
+    const zoomEnd = sameLength && Number.isFinite(prevZoom?.end) ? prevZoom.end : 100;
+    prevAggLenRef.current = agg.length;
 
     // 形态标注（markPoint 叠加在 K 线主图上）
     const patternMarks = patterns.map((p) => ({
@@ -610,6 +630,9 @@ export default function StockDetailPage() {
     }));
 
     chart.setOption({
+      // 关闭动画：2400 根 K 线 + 均线 + 副图指标一起补间会造成明显卡顿；
+      // 行情刷新是高频事件，动画在这里只有开销没有信息量。
+      animation: false,
       title: {
         text: `📈 ${displaySymbol} ${periodInfo?.title ?? '日线'} K线 · ${ADJUST_LABEL[adjustMode] ?? '前复权'}`,
         left: 'center',
@@ -744,12 +767,12 @@ export default function StockDetailPage() {
         },
       ],
       dataZoom: [
-        { type: 'inside', xAxisIndex: [0, 1, 2], start: agg.length > 120 ? Math.max(0, 100 - (120 / agg.length) * 100) : 0, end: 100 },
+        { type: 'inside', xAxisIndex: [0, 1, 2], start: zoomStart, end: zoomEnd },
         {
           type: 'slider',
           xAxisIndex: [0, 1, 2],
-          start: agg.length > 120 ? Math.max(0, 100 - (120 / agg.length) * 100) : 0,
-          end: 100,
+          start: zoomStart,
+          end: zoomEnd,
           top: '95.5%',
           height: 14,
           backgroundColor: '#0d1322',
@@ -820,7 +843,8 @@ export default function StockDetailPage() {
                 yAxisIndex: 2,
                 data: macd.dif,
                 showSymbol: false,
-                smooth: true,
+                smooth: false,
+                sampling: 'lttb' as const,
                 lineStyle: { width: 1.2, color: '#f59e0b' },
                 itemStyle: { color: '#f59e0b' },
               },
@@ -831,7 +855,8 @@ export default function StockDetailPage() {
                 yAxisIndex: 2,
                 data: macd.dea,
                 showSymbol: false,
-                smooth: true,
+                smooth: false,
+                sampling: 'lttb' as const,
                 lineStyle: { width: 1.2, color: '#3b82f6' },
                 itemStyle: { color: '#3b82f6' },
               },
@@ -858,7 +883,8 @@ export default function StockDetailPage() {
                   yAxisIndex: 2,
                   data: rsi,
                   showSymbol: false,
-                  smooth: true,
+                  smooth: false,
+                  sampling: 'lttb' as const,
                   lineStyle: { width: 1.4, color: '#a78bfa' },
                   itemStyle: { color: '#a78bfa' },
                   markLine: {
@@ -871,9 +897,9 @@ export default function StockDetailPage() {
                 },
               ]
             : [
-                { name: 'K', type: 'line', xAxisIndex: 2, yAxisIndex: 2, data: kdj.K, showSymbol: false, smooth: true, lineStyle: { width: 1.3, color: '#f59e0b' }, itemStyle: { color: '#f59e0b' } },
-                { name: 'D', type: 'line', xAxisIndex: 2, yAxisIndex: 2, data: kdj.D, showSymbol: false, smooth: true, lineStyle: { width: 1.3, color: '#3b82f6' }, itemStyle: { color: '#3b82f6' } },
-                { name: 'J', type: 'line', xAxisIndex: 2, yAxisIndex: 2, data: kdj.J, showSymbol: false, smooth: true, lineStyle: { width: 1.1, color: '#22c55e' }, itemStyle: { color: '#22c55e' } },
+                { name: 'K', type: 'line', xAxisIndex: 2, yAxisIndex: 2, data: kdj.K, showSymbol: false, smooth: false, sampling: 'lttb' as const, lineStyle: { width: 1.3, color: '#f59e0b' }, itemStyle: { color: '#f59e0b' } },
+                { name: 'D', type: 'line', xAxisIndex: 2, yAxisIndex: 2, data: kdj.D, showSymbol: false, smooth: false, sampling: 'lttb' as const, lineStyle: { width: 1.3, color: '#3b82f6' }, itemStyle: { color: '#3b82f6' } },
+                { name: 'J', type: 'line', xAxisIndex: 2, yAxisIndex: 2, data: kdj.J, showSymbol: false, smooth: false, sampling: 'lttb' as const, lineStyle: { width: 1.1, color: '#22c55e' }, itemStyle: { color: '#22c55e' } },
               ]),
       ],
       },
@@ -915,7 +941,16 @@ export default function StockDetailPage() {
     const periodTitle = MINUTE_PERIODS.find((p) => p.key === minutePeriod)?.title ?? '分钟';
     const upNow = pts.length > 1 ? lastClose >= pts[0].close : true;
 
+    // 与主图同口径：根数不变时保留用户缩放，只有数据长度变化才重置
+    const prevZoom = (chart.getOption() as any)?.dataZoom?.[0];
+    const sameLen = prevMinuteLenRef.current === pts.length;
+    const zoomStart = sameLen && Number.isFinite(prevZoom?.start) ? prevZoom.start : 0;
+    const zoomEnd = sameLen && Number.isFinite(prevZoom?.end) ? prevZoom.end : 100;
+    prevMinuteLenRef.current = pts.length;
+
     chart.setOption({
+      // 分钟线同样高频刷新，关闭动画避免每次补间整幅图
+      animation: false,
       backgroundColor: 'transparent',
       title: {
         text: `⚡ ${displaySymbol} ${periodTitle} K线 · 共 ${pts.length} 根 · ${pts[0].date.slice(0, 10)} ~ ${pts[pts.length - 1].date.slice(0, 10)}`,
@@ -996,7 +1031,7 @@ export default function StockDetailPage() {
         },
       ],
       dataZoom: [
-        { type: 'inside', xAxisIndex: [0, 1], start: 0, end: 100 },
+        { type: 'inside', xAxisIndex: [0, 1], start: zoomStart, end: zoomEnd },
         {
           type: 'slider',
           xAxisIndex: [0, 1],
@@ -1042,7 +1077,8 @@ export default function StockDetailPage() {
           xAxisIndex: 0,
           yAxisIndex: 0,
           data: calcMASeries(closes, 5),
-          smooth: true,
+          smooth: false,
+          sampling: 'lttb' as const,
           showSymbol: false,
           lineStyle: { width: 1.1, color: '#f59e0b' },
         },
@@ -1052,7 +1088,8 @@ export default function StockDetailPage() {
           xAxisIndex: 0,
           yAxisIndex: 0,
           data: calcMASeries(closes, 10),
-          smooth: true,
+          smooth: false,
+          sampling: 'lttb' as const,
           showSymbol: false,
           lineStyle: { width: 1.1, color: '#3b82f6' },
         },
@@ -1062,7 +1099,8 @@ export default function StockDetailPage() {
           xAxisIndex: 0,
           yAxisIndex: 0,
           data: calcMASeries(closes, 20),
-          smooth: true,
+          smooth: false,
+          sampling: 'lttb' as const,
           showSymbol: false,
           lineStyle: { width: 1.1, color: '#a855f7' },
         },
